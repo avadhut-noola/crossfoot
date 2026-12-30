@@ -1,19 +1,19 @@
 # Crossfoot architecture
 
-Status: design agreed on 30 December 2026. Nothing below is built yet except the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
+Status: design agreed on 30 December 2026. Built so far: `packages/gst-checks`, the Patram reader in `model/` and the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Principles
 - The model only reads. Every check is deterministic code.
 - Missing or unreadable values are `null`, never guessed.
 - A person always confirms the invoice number, both GSTINs and the grand total before export.
 - The model sits behind one `/extract` interface, so the host can change.
-- The 30 saved samples work without the API or a GPU.
+- The 10 saved samples work without the API or a GPU.
 
 ## System overview
 ```mermaid
 flowchart TB
   V[Visitor] --> W[React site on Amplify]
-  W -->|pick one of 30 samples| S[Saved Patram results]
+  W -->|pick one of 10 samples| S[Saved Patram results]
   W -->|upload| Q[Image quality check]
   Q --> A[API on Lambda: /extract]
   A --> F{Uploads open and tries left}
@@ -125,7 +125,7 @@ flowchart TB
   CI --> M[main branch]
   M -->|auto build| AM[AWS Amplify: website]
   M -->|SAM deploy| L[AWS Lambda: API]
-  M -->|manual workflow| MO[Modal: Patram on an L4 GPU]
+  M -->|manual workflow| MO[Modal: Patram on an L4 or A10 GPU]
   HF[Hugging Face: Patram weights] -->|downloaded once| MO
   AM --> L
   L -->|count tries| DB[DynamoDB: 24-hour counters]
@@ -148,7 +148,7 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 | Layer | Limit | Purpose |
 |---|---|---|
 | Per person | 2 uploads in 24 hours | Fair use; can be bypassed, and people sharing an IP share it |
-| Whole site | 8 uploads a day, reviewed after M2 | Protects the monthly credit |
+| Whole site | 8 uploads a day, about $8 a month | Protects the monthly credit |
 | Modal budget | $25 a month | Final stop on spending |
 
 - An image rejected in the browser, or a failure on our side, does not use a person's try. Anything that starts the GPU counts towards the site limit.
@@ -157,7 +157,7 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 ## Privacy
 - Visitors must confirm that an upload is a fictional or test invoice.
 - Crossfoot does not save invoices or corrections, and never logs invoice contents.
-- To check in M2: how long Modal keeps a finished result. The upload notice must state it.
+- Modal keeps results of background calls for up to 7 days, according to its docs. The upload notice must state it.
 
 ## Repo layout
 
@@ -168,6 +168,6 @@ eval/                 Existing scripts and invoices, plus the sample generator
 apps/api/             Hono API: Lambda and local entry, extractors/, upload limits
 model/                Patram reader on Modal (Python)
 infra/                AWS SAM template: Lambda and DynamoDB
-docs/                 HANDOFF.md, ARCHITECTURE.md, DECISIONS.md
+docs/                 Architecture, lessons, decisions, model test, handoff
 .github/workflows/
 ```

@@ -48,3 +48,13 @@ def test_saved_patram_score(tmp_path):
     fresh = json.loads((tmp_path / "patram_results.json").read_text(encoding="utf-8"))
     saved = json.loads((EVAL / "patram_results.json").read_text(encoding="utf-8"))
     assert fresh == saved
+
+
+def test_reference_flags_match_python():
+    # packages/gst-checks is tested against this file, so it must stay true to the Python checks.
+    reference = json.loads((EVAL / "reference_flags.json").read_text(encoding="utf-8"))
+    saved = json.loads((EVAL / "patram_results.json").read_text(encoding="utf-8"))
+    assert reference == {
+        "answer_key": {k: check(v["expected_fields"]) for k, v in ANSWER_KEY.items()},
+        "patram_results": {k: check(v) for k, v in saved.items()},
+    }

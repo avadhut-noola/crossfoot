@@ -8,4 +8,5 @@ extend-exclude = ["eval/gst_checks.py", "eval/score.py"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
-testpaths = ["eval/tests"]
+testpaths = ["eval/tests", "model/tests"]
+pythonpath = ["eval", "model"]

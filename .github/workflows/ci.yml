@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Type checks, unit tests and the site build join this job in M1 and M3.
+  # The site build joins this job in M3.
   web:
     runs-on: ubuntu-latest
     steps:
@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
 
   python:
     runs-on: ubuntu-latest

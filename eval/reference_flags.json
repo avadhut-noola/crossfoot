@@ -1,0 +1,46 @@
+{
+  "answer_key": {
+    "01_clean_intra": [],
+    "02_clean_inter": [],
+    "03_mixed_rates": [],
+    "04_missing_gstin": [
+      "supplier_gstin: missing"
+    ],
+    "05_wrong_total": [
+      "grand_total: != taxable + tax"
+    ],
+    "06_wrong_tax_type": [
+      "tax type: CGST/SGST on inter-state"
+    ],
+    "07_bad_gstin_check": [
+      "supplier_gstin: invalid"
+    ],
+    "08_scan_skewed": [],
+    "09_blurry_photo": [],
+    "10_smudged_number": [
+      "invoice_number: missing",
+      "grand_total: missing"
+    ]
+  },
+  "patram_results": {
+    "01_clean_intra": [],
+    "02_clean_inter": [],
+    "03_mixed_rates": [],
+    "04_missing_gstin": [
+      "supplier_gstin: missing"
+    ],
+    "05_wrong_total": [
+      "grand_total: != taxable + tax"
+    ],
+    "06_wrong_tax_type": [
+      "tax type: CGST/SGST on inter-state"
+    ],
+    "07_bad_gstin_check": [
+      "supplier_gstin: invalid"
+    ],
+    "08_scan_skewed": [],
+    "10_smudged_number": [
+      "grand_total: missing"
+    ]
+  }
+}
