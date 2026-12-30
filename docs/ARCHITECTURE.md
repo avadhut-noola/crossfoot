@@ -1,6 +1,6 @@
 # Crossfoot architecture
 
-Status: design agreed on 30 December 2026. Nothing below is built yet except the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
+Status: design agreed on 30 December 2026. Built so far: `packages/gst-checks` and the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Principles
 - The model only reads. Every check is deterministic code.

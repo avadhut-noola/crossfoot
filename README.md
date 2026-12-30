@@ -2,7 +2,7 @@
 
 Reads an Indian GST invoice, checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
-> **Status:** early development. There is no app to run yet. Finished so far: the design, 10 fictional test invoices and a first accuracy check.
+> **Status:** early development. There is no app to run yet. Finished so far: the design, the [GST checks](packages/gst-checks/README.md), 10 fictional test invoices and a first accuracy check.
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
@@ -22,6 +22,8 @@ Python 3.12 or newer and Node 22 or newer.
 ```
 npm install
 npm run lint
+npm run typecheck
+npm test
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
 python -m pytest

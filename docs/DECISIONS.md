@@ -37,7 +37,11 @@ Checked 30 December 2026. Recheck before relying on these.
 - Misses unequal CGST and SGST, impossible dates and invoice numbers over 16 characters.
 - `NT/12` is a valid number format, so only human confirmation can catch that partial read.
 
+`packages/gst-checks` fixes the first two. `eval/reference_flags.json` holds the Python results both versions are tested against.
+
 ## Milestones
+M0 and M1 are done.
+
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | Documents and repo setup | Documents, lint, baseline test and CI exist |
