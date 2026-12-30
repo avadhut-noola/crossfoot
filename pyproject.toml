@@ -1,0 +1,11 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Frozen reference scripts, kept exactly as they were scored.
+extend-exclude = ["eval/gst_checks.py", "eval/score.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["eval/tests"]

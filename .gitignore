@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.modal.toml
+*.pem
+
+# Real invoices must never be committed; keep any local files here
+private/
+
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.aws-sam/
+playwright-report/
+test-results/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Local tools
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log

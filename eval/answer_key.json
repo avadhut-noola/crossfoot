@@ -1,0 +1,366 @@
+{
+ "01_clean_intra": {
+  "expected_fields": {
+   "supplier_name": "Testwala Components (Fictional)",
+   "supplier_gstin": "27ZZZCT0001A1ZL",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "TC/26-27/0101",
+   "invoice_date": "2026-11-05",
+   "line_items": [
+    {
+     "description": "Steel bracket 40mm",
+     "hsn": "7326",
+     "quantity": 120,
+     "rate": 85.0,
+     "gst_percent": 18,
+     "amount": 10200.0
+    },
+    {
+     "description": "Hex bolt M8 (box)",
+     "hsn": "7318",
+     "quantity": 15,
+     "rate": 340.0,
+     "gst_percent": 18,
+     "amount": 5100.0
+    },
+    {
+     "description": "Rubber gasket",
+     "hsn": "4016",
+     "quantity": 60,
+     "rate": 22.5,
+     "gst_percent": 18,
+     "amount": 1350.0
+    }
+   ],
+   "taxable_value": 16650.0,
+   "cgst": 1498.5,
+   "sgst": 1498.5,
+   "igst": null,
+   "grand_total": 19647.0
+  },
+  "expected_flags": []
+ },
+ "02_clean_inter": {
+  "expected_fields": {
+   "supplier_name": "Dummy Circuits (Fictional)",
+   "supplier_gstin": "29ZZZCK0003C1ZK",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "DC-2611-042",
+   "invoice_date": "2026-11-12",
+   "line_items": [
+    {
+     "description": "Relay module 12V",
+     "hsn": "8536",
+     "quantity": 40,
+     "rate": 215.0,
+     "gst_percent": 18,
+     "amount": 8600.0
+    },
+    {
+     "description": "Copper wire 1.5sqmm",
+     "hsn": "8544",
+     "quantity": 25,
+     "rate": 1180.0,
+     "gst_percent": 18,
+     "amount": 29500.0
+    }
+   ],
+   "taxable_value": 38100.0,
+   "cgst": null,
+   "sgst": null,
+   "igst": 6858.0,
+   "grand_total": 44958.0
+  },
+  "expected_flags": []
+ },
+ "03_mixed_rates": {
+  "expected_fields": {
+   "supplier_name": "Namuna Textiles (Fictional)",
+   "supplier_gstin": "24ZZZCG0004D1ZV",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "NT/1187",
+   "invoice_date": "2026-11-18",
+   "line_items": [
+    {
+     "description": "Cotton fabric (metre)",
+     "hsn": "5208",
+     "quantity": 300,
+     "rate": 96.0,
+     "gst_percent": 5,
+     "amount": 28800.0
+    },
+    {
+     "description": "Packing tape (roll)",
+     "hsn": "3919",
+     "quantity": 50,
+     "rate": 145.0,
+     "gst_percent": 18,
+     "amount": 7250.0
+    }
+   ],
+   "taxable_value": 36050.0,
+   "cgst": null,
+   "sgst": null,
+   "igst": 2745.0,
+   "grand_total": 38795.0
+  },
+  "expected_flags": []
+ },
+ "04_missing_gstin": {
+  "expected_fields": {
+   "supplier_name": "Testwala Components (Fictional)",
+   "supplier_gstin": null,
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "TC/26-27/0109",
+   "invoice_date": "2026-11-20",
+   "line_items": [
+    {
+     "description": "Steel bracket 40mm",
+     "hsn": "7326",
+     "quantity": 120,
+     "rate": 85.0,
+     "gst_percent": 18,
+     "amount": 10200.0
+    },
+    {
+     "description": "Hex bolt M8 (box)",
+     "hsn": "7318",
+     "quantity": 15,
+     "rate": 340.0,
+     "gst_percent": 18,
+     "amount": 5100.0
+    }
+   ],
+   "taxable_value": 15300.0,
+   "cgst": 1377.0,
+   "sgst": 1377.0,
+   "igst": null,
+   "grand_total": 18054.0
+  },
+  "expected_flags": [
+   "supplier GSTIN missing"
+  ]
+ },
+ "05_wrong_total": {
+  "expected_fields": {
+   "supplier_name": "Testwala Components (Fictional)",
+   "supplier_gstin": "27ZZZCT0001A1ZL",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "TC/26-27/0115",
+   "invoice_date": "2026-11-24",
+   "line_items": [
+    {
+     "description": "Steel bracket 40mm",
+     "hsn": "7326",
+     "quantity": 120,
+     "rate": 85.0,
+     "gst_percent": 18,
+     "amount": 10200.0
+    },
+    {
+     "description": "Hex bolt M8 (box)",
+     "hsn": "7318",
+     "quantity": 15,
+     "rate": 340.0,
+     "gst_percent": 18,
+     "amount": 5100.0
+    },
+    {
+     "description": "Rubber gasket",
+     "hsn": "4016",
+     "quantity": 60,
+     "rate": 22.5,
+     "gst_percent": 18,
+     "amount": 1350.0
+    }
+   ],
+   "taxable_value": 16650.0,
+   "cgst": 1498.5,
+   "sgst": 1498.5,
+   "igst": null,
+   "grand_total": 20547.0
+  },
+  "expected_flags": [
+   "grand total Rs 900 too high"
+  ]
+ },
+ "06_wrong_tax_type": {
+  "expected_fields": {
+   "supplier_name": "Dummy Circuits (Fictional)",
+   "supplier_gstin": "29ZZZCK0003C1ZK",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "DC-2611-058",
+   "invoice_date": "2026-11-26",
+   "line_items": [
+    {
+     "description": "Relay module 12V",
+     "hsn": "8536",
+     "quantity": 40,
+     "rate": 215.0,
+     "gst_percent": 18,
+     "amount": 8600.0
+    },
+    {
+     "description": "Copper wire 1.5sqmm",
+     "hsn": "8544",
+     "quantity": 25,
+     "rate": 1180.0,
+     "gst_percent": 18,
+     "amount": 29500.0
+    }
+   ],
+   "taxable_value": 38100.0,
+   "cgst": 3429.0,
+   "sgst": 3429.0,
+   "igst": null,
+   "grand_total": 44958.0
+  },
+  "expected_flags": [
+   "CGST/SGST charged on inter-state supply; should be IGST"
+  ]
+ },
+ "07_bad_gstin_check": {
+  "expected_fields": {
+   "supplier_name": "Namuna Textiles (Fictional)",
+   "supplier_gstin": "24ZZZCG0004D1Z0",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "NT/1203",
+   "invoice_date": "2026-11-28",
+   "line_items": [
+    {
+     "description": "Cotton fabric (metre)",
+     "hsn": "5208",
+     "quantity": 300,
+     "rate": 96.0,
+     "gst_percent": 5,
+     "amount": 28800.0
+    },
+    {
+     "description": "Packing tape (roll)",
+     "hsn": "3919",
+     "quantity": 50,
+     "rate": 145.0,
+     "gst_percent": 18,
+     "amount": 7250.0
+    }
+   ],
+   "taxable_value": 36050.0,
+   "cgst": null,
+   "sgst": null,
+   "igst": 2745.0,
+   "grand_total": 38795.0
+  },
+  "expected_flags": [
+   "supplier GSTIN fails check digit"
+  ]
+ },
+ "08_scan_skewed": {
+  "expected_fields": {
+   "supplier_name": "Testwala Components (Fictional)",
+   "supplier_gstin": "27ZZZCT0001A1ZL",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "TC/26-27/0121",
+   "invoice_date": "2026-12-01",
+   "line_items": [
+    {
+     "description": "Steel bracket 40mm",
+     "hsn": "7326",
+     "quantity": 120,
+     "rate": 85.0,
+     "gst_percent": 18,
+     "amount": 10200.0
+    },
+    {
+     "description": "Hex bolt M8 (box)",
+     "hsn": "7318",
+     "quantity": 15,
+     "rate": 340.0,
+     "gst_percent": 18,
+     "amount": 5100.0
+    },
+    {
+     "description": "Rubber gasket",
+     "hsn": "4016",
+     "quantity": 60,
+     "rate": 22.5,
+     "gst_percent": 18,
+     "amount": 1350.0
+    }
+   ],
+   "taxable_value": 16650.0,
+   "cgst": 1498.5,
+   "sgst": 1498.5,
+   "igst": null,
+   "grand_total": 19647.0
+  },
+  "expected_flags": []
+ },
+ "09_blurry_photo": {
+  "expected_fields": {
+   "supplier_name": "Dummy Circuits (Fictional)",
+   "supplier_gstin": "29ZZZCK0003C1ZK",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": "DC-2612-007",
+   "invoice_date": "2026-12-03",
+   "line_items": [
+    {
+     "description": "Relay module 12V",
+     "hsn": "8536",
+     "quantity": 40,
+     "rate": 215.0,
+     "gst_percent": 18,
+     "amount": 8600.0
+    },
+    {
+     "description": "Copper wire 1.5sqmm",
+     "hsn": "8544",
+     "quantity": 25,
+     "rate": 1180.0,
+     "gst_percent": 18,
+     "amount": 29500.0
+    }
+   ],
+   "taxable_value": 38100.0,
+   "cgst": null,
+   "sgst": null,
+   "igst": 6858.0,
+   "grand_total": 44958.0
+  },
+  "expected_flags": []
+ },
+ "10_smudged_number": {
+  "expected_fields": {
+   "supplier_name": "Namuna Textiles (Fictional)",
+   "supplier_gstin": "24ZZZCG0004D1ZV",
+   "buyer_gstin": "27ZZZCB0002B1Z0",
+   "invoice_number": null,
+   "invoice_date": "2026-12-06",
+   "line_items": [
+    {
+     "description": "Cotton fabric (metre)",
+     "hsn": "5208",
+     "quantity": 300,
+     "rate": 96.0,
+     "gst_percent": 5,
+     "amount": 28800.0
+    },
+    {
+     "description": "Packing tape (roll)",
+     "hsn": "3919",
+     "quantity": 50,
+     "rate": 145.0,
+     "gst_percent": 18,
+     "amount": 7250.0
+    }
+   ],
+   "taxable_value": 36050.0,
+   "cgst": null,
+   "sgst": null,
+   "igst": 2745.0,
+   "grand_total": null
+  },
+  "expected_flags": [
+   "invoice number and grand total unreadable"
+  ]
+ }
+}
