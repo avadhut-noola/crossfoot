@@ -2,7 +2,7 @@
 
 Reads an Indian GST invoice, checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
-> **Status:** early development. There is no app to run yet. Finished so far: the design, the [GST checks](packages/gst-checks/README.md), 10 fictional test invoices and a first accuracy check.
+> **Status:** early development. There is no app to run yet. Finished so far: the design, the [GST checks](packages/gst-checks/README.md), 10 fictional test invoices and a [Patram test on Modal](docs/MODEL_TEST.md).
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
@@ -31,6 +31,7 @@ python -m pytest
 
 ## Documents
 - [Architecture](docs/ARCHITECTURE.md)
+- [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md): architecture lessons from the project
 - [Decisions and milestones](docs/DECISIONS.md)
 - [Original handoff](docs/HANDOFF.md)
 

@@ -1,0 +1,6 @@
+Extract this invoice as JSON with exactly these keys:
+supplier_name, supplier_gstin, buyer_gstin, invoice_number, invoice_date (YYYY-MM-DD; dates are printed day first),
+line_items [description, hsn, quantity, rate, gst_percent, amount],
+taxable_value, cgst, sgst, igst, grand_total.
+Copy values exactly as printed. Do not calculate, correct or guess. Amounts are numbers without commas.
+If a value is absent, hidden or unreadable in whole or in part, return null.
