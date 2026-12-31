@@ -53,7 +53,7 @@ Then add a `zerogpu` extractor beside the Modal one, keep the Space's token in P
 Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 
 ## Working rules
-- Protected `main`, short `feat/`, `fix/` and `docs/` branches, squash merge, one tag per milestone.
+- Protected `main`, short `feat/`, `fix/` and `docs/` branches, merged by pull request. Every merge to `main` that passes CI becomes a tagged GitHub release once Amplify is serving it: a `feat:` commit raises the middle number, anything else the last one.
 - Biome and strict TypeScript; Ruff for Python. Vitest, pytest and Playwright.
 - `eval/gst_checks.py` and `eval/score.py` are a frozen reference. New rules go in `packages/gst-checks`.
 - Prompts are versioned. The 215 / 216 baseline belongs to version 1, `eval/extract_prompt.txt`. The app uses version 2, `model/prompts/v2.txt`.
@@ -81,7 +81,7 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
 
 ### M6: better experience
-Planned on 1 January 2027. It replaces the accuracy test. Steps 1 to 4 are done. The design rules are in [DESIGN.md](DESIGN.md).
+Planned on 1 January 2027. It replaces the accuracy test. All five steps are done. The design rules are in [DESIGN.md](DESIGN.md).
 
 | Step | What changes | Done when |
 |---|---|---|
@@ -100,6 +100,13 @@ Three choices made in step 4:
 - **Black, white and one highlighter** replaced the all-green look. Marking up an invoice is what the app does, so the yellow has a meaning.
 - **The first screen can be tried with one press.** See "First screen" in [DESIGN.md](DESIGN.md).
 - **The site uses smaller copies of the sample images.** All 10 together went from 3.6 MB to about 0.6 MB. The originals stay in `eval/images`, because they are what Patram read.
+
+Step 5 added `apps/web/e2e/access.spec.ts`, which runs in CI on every screen:
+- axe finds no WCAG 2.2 A or AA problems at desktop and phone sizes
+- the keyboard reaches the controls, with a visible focus ring that nothing covers
+- nothing scrolls sideways at 400% zoom
+
+It found one problem, now fixed: buttons in "Spot the mistake" had spoken names that differed from the words on screen. Automated checks cannot find everything, and no one has tested the site with a screen reader yet.
 
 People should come back because the app is useful and satisfying. There are no streaks, fake urgency or nagging.
 

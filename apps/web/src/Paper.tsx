@@ -1,5 +1,6 @@
 import { ArrowLeft, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { calm } from "./calm.ts";
 import type { Doc } from "./doc.ts";
 import { type Place, placeOf } from "./places.ts";
 import { fieldLabel } from "./review.ts";
@@ -8,8 +9,6 @@ import { Button, ButtonLink } from "./ui.tsx";
 export const Marker = ({ place }: { place: Place }) => (
   <rect className="marker" rx="6" transform={place.transform} {...place.box} />
 );
-
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The invoice image, with a box around the value a person is working on. */
 export function Paper({ doc, field }: { doc: Doc; field: string | null }) {

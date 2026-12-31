@@ -1,4 +1,5 @@
 import { ArrowRight, SearchCheck, Upload } from "lucide-react";
+import { Aside } from "./Aside.tsx";
 import { EXAMPLE_ID, Example } from "./Example.tsx";
 import { Marker } from "./Paper.tsx";
 import { placeOf } from "./places.ts";
@@ -34,6 +35,7 @@ export function Home({ finished, uploadHref }: { finished: string[]; uploadHref:
     <div className="home">
       <div className="hero">
         <div>
+          <Aside />
           <h1>Does this GST invoice add up?</h1>
           <p className="lead">
             Patram 1.5 reads it. Plain code checks the GSTINs, tax and totals. You confirm the
