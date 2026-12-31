@@ -18,11 +18,13 @@ function setup(options: Partial<AppOptions> = {}) {
   let jobs = 0;
   const answer: { poll: Poll } = { poll: { status: "waiting" } };
   const extractor = {
+    host: "zerogpu" as const,
     model: "test",
     prompt: "v2",
     start: vi.fn<Extractor["start"]>(async () => `job-${++jobs}`),
     poll: vi.fn<Extractor["poll"]>(async () => answer.poll),
     cancel: vi.fn<Extractor["cancel"]>(async () => {}),
+    wake: vi.fn<() => Promise<void>>(async () => {}),
   };
   const app = createApp({
     extractor,
@@ -54,7 +56,13 @@ afterEach(() => vi.restoreAllMocks());
 describe("a successful read", () => {
   it("goes from upload to checked fields", async () => {
     const { answer, get, upload, extractor } = setup();
-    expect(await get("/status")).toEqual({ open: true, left: 2, reason: null, retry_at: null });
+    expect(await get("/status")).toEqual({
+      open: true,
+      host: "zerogpu",
+      left: 2,
+      reason: null,
+      retry_at: null,
+    });
     expect(await upload()).toEqual({ code: 202, job: "job-1" });
     expect(extractor.start).toHaveBeenCalledWith(PNG);
     expect(await get("/extract/job-1")).toEqual({ status: "waiting", waited: 0 });
@@ -119,6 +127,24 @@ describe("failures", () => {
     const { extractor, get, upload } = setup();
     extractor.start.mockRejectedValue(new Error("budget reached"));
     expect(await upload()).toMatchObject({ code: 503, error: "reader_unavailable" });
+    expect(await get("/status")).toMatchObject({ left: 2 });
+  });
+
+  it("wakes the reader when the upload page opens, but not while uploads are closed", async () => {
+    const opened = setup();
+    await opened.get("/status");
+    expect(opened.extractor.wake).toHaveBeenCalledOnce();
+    const closed = setup({ open: false });
+    await closed.get("/status");
+    expect(closed.extractor.wake).not.toHaveBeenCalled();
+  });
+
+  it("says when the free GPU time is used up, and gives the try back", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { answer, get, upload } = setup();
+    await upload();
+    answer.poll = { status: "failed", reason: "gpu_quota" };
+    expect(await get("/extract/job-1")).toEqual({ status: "failed", error: "gpu_quota" });
     expect(await get("/status")).toMatchObject({ left: 2 });
   });
 

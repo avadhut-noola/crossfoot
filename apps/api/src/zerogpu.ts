@@ -50,6 +50,7 @@ export function zerogpuExtractor({ url, token }: SpaceOptions): Extractor {
   }
 
   return {
+    host: "zerogpu",
     model: "bharatgenai/Patram1.5-7B",
     prompt: PROMPT,
     async start(image) {
@@ -69,6 +70,10 @@ export function zerogpuExtractor({ url, token }: SpaceOptions): Extractor {
     },
     async cancel(id) {
       await ask("forget", [id]);
+    },
+    async wake() {
+      // Any visit wakes the Space. The answer does not matter, so do not wait long for it.
+      await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(2000) }).catch(() => {});
     },
   };
 }

@@ -20,8 +20,20 @@ const FAILURES: Record<string, string> = {
   took_too_long: "No graphics processor (GPU) became free in time. Your try was not used.",
   read_failed: "Patram could not read this invoice. Your try was not used.",
   image_unreadable: "Patram could not open this image. Your try was not used.",
-  reader_unavailable: "The reader is not available right now. Your try was not used.",
+  reader_unavailable:
+    "The reader is starting up or not available. Your try was not used. Try again in 2 minutes.",
+  gpu_quota:
+    "Today's free graphics processor (GPU) time is used up. Your try was not used. Try again tomorrow.",
   uploads_closed: "Uploads are closed at the moment.",
+};
+
+/** Says who sees the image. The API names its host, so this cannot fall behind a switch. */
+const HOSTS = {
+  modal:
+    "The image is sent to Patram, which runs on Modal, a cloud computing service. Crossfoot does not keep it, but Modal may keep the result for up to 7 days.",
+  zerogpu:
+    "The image is sent to Patram, which runs on Hugging Face, a cloud computing service. Crossfoot keeps the result there for about 10 minutes, then deletes it. Hugging Face does not say whether it keeps anything itself.",
+  saved: "This is a practice reader. It ignores your image and answers with a sample result.",
 };
 
 const time = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -189,10 +201,7 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
       )}
 
       <h2>Use a fictional or test invoice only</h2>
-      <p>
-        The image is sent to Patram, which runs on Modal, a cloud computing service. Crossfoot does
-        not keep it, but Modal may keep the result for up to 7 days.
-      </p>
+      <p>{HOSTS[status.host ?? "modal"]}</p>
       <Checkbox checked={accepted} onChange={(event) => setAccepted(event.target.checked)}>
         This is a fictional or test invoice
       </Checkbox>

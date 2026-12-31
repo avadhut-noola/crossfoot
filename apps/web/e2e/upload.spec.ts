@@ -113,3 +113,15 @@ test("the upload page fits a phone", async ({ page }) => {
   );
   expect(extra).toBe(0);
 });
+
+test("the notice names whoever runs the model", async ({ page }) => {
+  for (const [host, words] of [
+    ["zerogpu", "Hugging Face does not say whether it keeps anything itself."],
+    ["modal", "Modal may keep the result for up to 7 days."],
+  ]) {
+    await fakeApi(page, { ...OPEN, host }, UNUSED);
+    await page.goto("/#/upload");
+    await page.reload();
+    await expect(page.getByText(words ?? "")).toBeVisible();
+  }
+});

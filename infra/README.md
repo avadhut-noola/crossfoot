@@ -28,7 +28,7 @@ The `Extractor` parameter picks where Patram runs: `modal` (default) or `zerogpu
 3. Run `infra/save-key.ps1 huggingface` and paste a separate read token for the API.
 4. Deploy with `--parameter-overrides Extractor=zerogpu SpaceUrl=https://<owner>-<space>.hf.space`.
 
-To go back, deploy with `Extractor=modal`. Change the upload notice in `apps/web/src/UploadScreen.tsx` with each switch, because it names the host and how long results are kept.
+To go back, deploy with `Extractor=modal`. The upload notice follows by itself, because the API tells the site which host it uses.
 
 ## Close uploads
 Add `--parameter-overrides UploadsEnabled=false` to the same command. SAM remembers parameter values, so set it back to `true` the same way. The samples keep working.

@@ -61,7 +61,11 @@ export function createApp(options: AppOptions) {
   app.get("/status", async (c) => {
     const browser = browserOf(c);
     if (!browser) return c.json({ error: "browser_id_missing" }, 400);
-    return c.json({ open, ...(await limits.status(ipOf(c), browser)) });
+    const [status] = await Promise.all([
+      limits.status(ipOf(c), browser),
+      open ? extractor.wake?.() : undefined,
+    ]);
+    return c.json({ open, host: extractor.host, ...status });
   });
 
   app.post(
@@ -112,7 +116,8 @@ export function createApp(options: AppOptions) {
     const poll = await extractor.poll(id);
     if (poll.status === "failed") {
       console.warn("read failed", poll.reason);
-      return fail(poll.reason === "image_unreadable" ? "image_unreadable" : "read_failed");
+      const known = ["image_unreadable", "gpu_quota"].includes(poll.reason);
+      return fail(known ? poll.reason : "read_failed");
     }
     const waited = now() - job.started_at;
     if (poll.status === "waiting") {

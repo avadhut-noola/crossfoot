@@ -27,6 +27,10 @@ class Jobs:
     def _save(self, job: str, result: dict[str, Any]) -> None:
         with self._lock:
             self._results[job] = (self._now(), result)
+        # Without this, a result nobody asks about would stay until the next visitor.
+        timer = threading.Timer(KEEP_SECONDS, self.forget, [job])
+        timer.daemon = True
+        timer.start()
 
     def read(self, job: str, image: str, prompt: str) -> str:
         """Reads one page. The invoice is never part of the answer, only of the saved result."""

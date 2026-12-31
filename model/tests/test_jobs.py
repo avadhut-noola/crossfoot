@@ -1,4 +1,5 @@
 import base64
+import time
 import uuid
 
 import pytest
@@ -68,3 +69,12 @@ def test_bad_requests_never_reach_the_model():
     jobs.read(job, IMAGE, "v2")
     assert jobs.read(job, IMAGE, "v2") == "refused"
     assert len(calls) == 1
+
+
+def test_a_result_nobody_asks_about_is_deleted_too(monkeypatch):
+    monkeypatch.setattr("jobs.KEEP_SECONDS", 0.05)
+    jobs, job = Jobs(lambda image, prompt: GOOD), new_id()
+    jobs.read(job, IMAGE, "v2")
+    assert job in jobs._results
+    time.sleep(0.3)
+    assert jobs._results == {}

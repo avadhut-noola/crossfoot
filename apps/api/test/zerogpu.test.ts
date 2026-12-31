@@ -58,3 +58,7 @@ test("a passing problem is not mistaken for a failed read", async () => {
   status = 502;
   expect(await zerogpuExtractor({ url }).poll("a")).toEqual({ status: "waiting" });
 });
+
+test("waking a Space that cannot be reached is not an error", async () => {
+  await expect(zerogpuExtractor({ url: "http://127.0.0.1:1" }).wake?.()).resolves.toBeUndefined();
+});
