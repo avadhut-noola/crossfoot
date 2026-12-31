@@ -5,7 +5,7 @@ import { type Place, placeOf } from "./places.ts";
 import { fieldLabel } from "./review.ts";
 import { Button, ButtonLink } from "./ui.tsx";
 
-const Marker = ({ place }: { place: Place }) => (
+export const Marker = ({ place }: { place: Place }) => (
   <rect className="marker" rx="6" transform={place.transform} {...place.box} />
 );
 

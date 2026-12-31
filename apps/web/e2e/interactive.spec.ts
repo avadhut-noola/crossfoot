@@ -129,3 +129,42 @@ test("a round of spot the mistake works by keyboard", async ({ page }) => {
   await page.getByRole("button", { name: "Play another round" }).click();
   await expect(page.getByText("Invoice 1 of 5.")).toBeVisible();
 });
+
+test("the home page shows a real check and opens that invoice", async ({ page }) => {
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(sums(page)).toContainText("₹20,547.00 is ₹900.00 too much");
+    // The sum must never cover the total it is about.
+    const [marker, card] = await Promise.all([
+      page.locator(".stage .marker").boundingBox(),
+      page.locator(".try").boundingBox(),
+    ]);
+    expect(card?.y).toBeGreaterThan((marker?.y ?? 0) + (marker?.height ?? 0));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.getByRole("link", { name: "Check this invoice" }).click();
+  await expect(page.getByRole("heading", { name: "Wrong grand total" })).toBeVisible();
+});
+
+test("the first screen can be tried by keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const example = page.getByRole("region", { name: "Try the checks" });
+  await expect(example.getByRole("button", { name: "Tax" })).toBeInViewport({ ratio: 1 });
+  const height = (await example.boundingBox())?.height;
+  await example.getByRole("button", { name: "Line items" }).press("Enter");
+  await expect(example.locator(".marker")).toHaveCount(4);
+  await expect(example).toContainText("₹10,200.00 + ₹5,100.00 + ₹1,350.00 = ₹16,650.00");
+  await example.getByRole("button", { name: "Tax" }).press("Space");
+  await expect(example.locator(".marker")).toHaveCount(2);
+  await expect(example).toContainText("18% of ₹16,650.00 = ₹2,997.00");
+  // Nothing below may jump while people try the totals.
+  expect((await example.boundingBox())?.height).toBe(height);
+
+  await example.getByRole("button", { name: "Grand total" }).press("Enter");
+  await example.getByRole("button", { name: "What if the total said ₹19,647.00?" }).press("Enter");
+  await expect(sums(page)).toContainText("Matches");
+  await example.getByRole("button", { name: "Put it back" }).press("Enter");
+  await expect(sums(page)).toContainText("₹900.00 too much");
+});

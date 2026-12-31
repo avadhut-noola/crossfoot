@@ -18,7 +18,7 @@ export interface Done {
   read_at: string;
 }
 
-export type JobAnswer = Done | { status: "waiting" } | { status: "failed"; error: string };
+type JobAnswer = Done | { status: "waiting" } | { status: "failed"; error: string };
 
 export class ApiError extends Error {
   code: string;

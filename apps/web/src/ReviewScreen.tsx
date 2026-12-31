@@ -1,4 +1,4 @@
-import { formatRupees, type SeenInvoice, type Working, workings } from "@crossfoot/gst-checks";
+import type { SeenInvoice } from "@crossfoot/gst-checks";
 import { ArrowRight, FileBraces, FileSpreadsheet, Plus, Trash2, Undo2 } from "lucide-react";
 import { type Dispatch, useEffect, useRef, useState } from "react";
 import type { Doc } from "./doc.ts";
@@ -16,11 +16,11 @@ import {
   LABELS,
   LINE_LABELS,
   type LineField,
-  type Result,
   type Review,
   type Values,
   worst,
 } from "./review.ts";
+import { Sums } from "./Sums.tsx";
 import { Button, ButtonLink, Checkbox, SampleProgress, StatusText } from "./ui.tsx";
 
 const DETAILS: HeaderField[] = [
@@ -73,41 +73,8 @@ function Messages({ id, issues }: { id: string; issues: Issue[] }) {
   );
 }
 
-const SUMS: Record<Working["code"], string> = {
-  taxable_total: "Line items",
-  tax_total: "Tax",
-  grand_total: "Grand total",
-};
-
-/** The sums behind the totals, worked out again on every change. */
-function Sums({ result }: { result: Result }) {
-  return (
-    <ul className="sums" aria-label="How the totals add up">
-      {workings(result.invoice).map(({ code, terms, expected, printed }) => {
-        const status = worst(result.issues.filter((issue) => issue.code === code)) ?? "pass";
-        const gap = (printed ?? 0) - (expected ?? 0);
-        return (
-          <li key={code}>
-            <strong>{SUMS[code]}</strong>
-            <span>
-              {terms} = <b>{expected === null ? "?" : formatRupees(expected)}</b>
-            </span>
-            <StatusText status={status}>
-              {status === "pass"
-                ? "Matches"
-                : status === "error"
-                  ? `${formatRupees(printed ?? 0)} is ${formatRupees(Math.abs(gap))} too ${gap > 0 ? "much" : "little"}`
-                  : "A value is missing"}
-            </StatusText>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 /** What is left to do after this invoice. Only samples have it. */
-export interface Progress {
+interface Progress {
   finished: number;
   total: number;
   next: Doc | undefined;

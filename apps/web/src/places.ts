@@ -1,6 +1,6 @@
 import type { HeaderField, LineField } from "./review.ts";
 
-export interface Box {
+interface Box {
   x: number;
   y: number;
   width: number;

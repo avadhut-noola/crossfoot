@@ -7,6 +7,7 @@
   --text-md: 16px;
   --text-lg: 20px;
   --text-xl: clamp(28px, 3.4vw, 40px);
+  --text-hero: clamp(36px, 4.6vw, 60px);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -20,19 +21,21 @@
   --radius: 6px;
   --control: 44px;
 
-  /* Columnar-pad green, with a red pencil for errors and amber for warnings. */
-  --page: #dfeadf;
+  --shadow: 0 12px 32px rgb(17 20 23 / 16%);
+
+  /* Black ink on grey, one highlighter, a red pencil and a blue pen. */
+  --page: #f3f4f5;
   --surface: #ffffff;
-  --line: #b9cdbd;
-  --line-strong: #71877a;
-  --ink: #16261f;
-  --ink-soft: #4a5f54;
-  --brand: #174a38;
-  --brand-dark: #0f3628;
-  --brand-wash: #eef5ee;
-  --error: #b3201a;
-  --error-wash: #fdecea;
-  --warning: #7d4e00;
-  --warning-wash: #fff3d9;
+  --stage: #e3e6e9;
+  --line: #dcdfe3;
+  --line-strong: #757d87;
+  --ink: #111417;
+  --ink-soft: #59616b;
+  --hover: #eceef0;
+  --mark: #ffe03d;
+  --error: #c2271d;
+  --error-wash: #fdeceb;
+  --warning: #944600;
+  --warning-wash: #ffefe0;
   --changed: #1c50b0;
 }

@@ -30,6 +30,7 @@ h2 {
 p {
   margin: 0 0 var(--space-2);
   max-width: 68ch;
+  text-wrap: pretty;
 }
 ul {
   margin: 0;
@@ -37,10 +38,10 @@ ul {
   list-style: none;
 }
 a {
-  color: var(--brand);
+  color: var(--ink);
 }
 :focus-visible {
-  outline: 3px solid var(--changed);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 .small {
@@ -69,10 +70,10 @@ input::file-selector-button {
   gap: var(--space-2);
   min-height: var(--control);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--brand);
+  border: 1px solid var(--ink);
   border-radius: var(--radius);
   background: var(--surface);
-  color: var(--brand);
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -80,14 +81,21 @@ input::file-selector-button {
 }
 .button:hover:not(:disabled),
 input::file-selector-button:hover {
-  background: var(--brand-wash);
+  background: var(--hover);
 }
 .button.primary {
-  background: var(--brand);
+  background: var(--ink);
   color: var(--surface);
 }
 .button.primary:hover:not(:disabled) {
-  background: var(--brand-dark);
+  background: var(--ink-soft);
+}
+.button.mark {
+  border-color: var(--mark);
+  background: var(--mark);
+}
+.button.mark:hover:not(:disabled) {
+  border-color: var(--ink);
 }
 .button.quiet {
   padding-inline: var(--space-2);
@@ -95,11 +103,11 @@ input::file-selector-button:hover {
   background: none;
 }
 .button.quiet:hover:not(:disabled) {
-  background: var(--brand-wash);
+  background: var(--hover);
 }
 .button:disabled {
   border-color: var(--line);
-  background: var(--brand-wash);
+  background: var(--hover);
   color: var(--ink-soft);
   cursor: not-allowed;
 }
@@ -112,7 +120,7 @@ input::file-selector-button:hover {
   margin-block: 2px;
 }
 .status.pass {
-  color: var(--brand);
+  color: var(--ink);
 }
 .status.error {
   color: var(--error);
@@ -135,11 +143,11 @@ input::file-selector-button:hover {
   width: 24px;
   height: 24px;
   margin: 0;
-  accent-color: var(--brand);
+  accent-color: var(--ink);
 }
 /* Export moves here even after a mouse click, so the ring always shows. */
 .checkbox input:focus {
-  outline: 3px solid var(--changed);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 .panel {
@@ -167,16 +175,13 @@ input::file-selector-button:hover {
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--page-edge);
-  background: var(--brand);
-}
-.top :focus-visible {
-  outline-color: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--surface);
+  color: var(--ink);
   font-size: var(--text-lg);
   font-weight: 700;
   text-decoration: none;
@@ -188,9 +193,90 @@ input::file-selector-button:hover {
   padding: clamp(var(--space-5), 5vw, var(--space-7)) var(--page-edge);
 }
 .lead {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
   font-size: var(--text-lg);
 }
+.hero {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  align-items: center;
+  gap: var(--space-6) var(--space-7);
+  margin-bottom: calc(var(--space-7) + var(--space-5));
+}
+.hero h1 {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-hero);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+.hero .actions {
+  margin-top: 0;
+}
+.stage {
+  padding: var(--space-6);
+  border-radius: var(--radius);
+  background: var(--stage);
+}
+.stage > svg {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.try {
+  /* Hangs over the edge, but never covers the invoice. */
+  position: relative;
+  margin: var(--space-4) var(--space-7) calc(-1 * var(--space-7)) calc(-1 * var(--space-7));
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.try .sums {
+  /* Holds its height, so nothing jumps between totals. */
+  min-height: 80px;
+  margin: 0;
+}
+.try .sums li:last-child {
+  border: 0;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.choices .button {
+  padding-inline: var(--space-3);
+  border-color: var(--line-strong);
+}
+.choices .button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--mark);
+}
+/* Red is hard to read on yellow. The icon still shows the result. */
+.choices .button[aria-pressed="true"] .status {
+  color: var(--ink);
+}
+.pen {
+  fill: var(--changed);
+  font-weight: 700;
+}
+.pen path {
+  stroke: var(--changed);
+  stroke-width: 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage .marker {
+    animation: highlight 350ms ease-out;
+  }
+  @keyframes highlight {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+}
+
 .samples {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr));
@@ -203,18 +289,19 @@ input::file-selector-button:hover {
   color: inherit;
   text-decoration: none;
 }
-.samples img {
+.thumb {
+  display: block;
   width: 100%;
-  aspect-ratio: 5 / 4;
   margin-bottom: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  object-fit: cover;
-  object-position: top;
 }
-.samples a:hover img {
-  border-color: var(--brand);
+.thumb .marker {
+  stroke-width: 1px;
+}
+.samples a:hover .thumb {
+  border-color: var(--ink);
 }
 .samples a:hover strong {
   text-decoration: underline;
@@ -247,6 +334,7 @@ input::file-selector-button:hover {
 }
 /* Lines the words up with what is below. */
 .paper-bar .quiet,
+.try > .quiet,
 .spot > .quiet {
   margin-left: calc(-1 * var(--space-2));
 }
@@ -273,11 +361,13 @@ input::file-selector-button:hover {
   height: 100%;
 }
 .marker {
-  fill: var(--changed);
-  fill-opacity: 0.12;
-  stroke: var(--changed);
-  stroke-width: 3px;
+  fill: var(--mark);
+  fill-opacity: 0.5;
+  stroke: var(--ink);
+  stroke-width: 2px;
   vector-effect: non-scaling-stroke;
+  /* Lets the print show through, like a real highlighter. */
+  mix-blend-mode: multiply;
 }
 /* Phones only: the invoice has scrolled away, so its value comes to the field. */
 .close-up {
@@ -511,7 +601,7 @@ td .input {
 }
 
 .work > .finish {
-  border: 2px solid var(--brand);
+  border: 2px solid var(--ink);
   overflow-wrap: anywhere;
 }
 .progress {
@@ -523,7 +613,7 @@ td .input {
 }
 progress {
   width: 200px;
-  accent-color: var(--brand);
+  accent-color: var(--ink);
 }
 .home .progress {
   margin-bottom: var(--space-4);
@@ -566,8 +656,8 @@ h2:focus {
   cursor: pointer;
 }
 .printed:hover:not([aria-disabled="true"]) {
-  border-color: var(--brand);
-  background: var(--brand-wash);
+  border-color: var(--ink);
+  background: var(--hover);
 }
 .printed[aria-disabled="true"] {
   cursor: default;
@@ -700,6 +790,18 @@ h2:focus {
 }
 
 @media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage {
+    padding: var(--space-4);
+  }
+  .try {
+    margin-inline: 0;
+  }
+  .try .sums {
+    min-height: 104px;
+  }
   .review {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
@@ -718,7 +820,7 @@ h2:focus {
     display: grid;
     gap: var(--space-1);
     padding: var(--space-2) var(--page-edge);
-    border-bottom: 2px solid var(--changed);
+    border-bottom: 2px solid var(--ink);
     background: var(--surface);
     font-size: var(--text-sm);
     font-weight: 600;

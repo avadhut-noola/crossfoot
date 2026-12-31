@@ -184,7 +184,7 @@ export function evaluate(values: Values, seen: readonly SeenInvoice[] = []): Res
   return { invoice, issues: [...unreadable, ...findings] };
 }
 
-export interface Change {
+interface Change {
   field: string;
   original: string | null;
   final: string | null;

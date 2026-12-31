@@ -6,7 +6,7 @@ import {
   type LineItem,
 } from "@crossfoot/gst-checks";
 
-export interface Puzzle {
+interface Puzzle {
   invoice: Invoice;
   code: FindingCode;
   /** Fields that count as finding the mistake. */

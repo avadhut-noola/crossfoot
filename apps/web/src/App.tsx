@@ -77,6 +77,7 @@ export function App() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [unsaved]);
 
+  const uploadHref = state.phase === "ready" ? `#/${state.id}` : "#/upload";
   const uploadLink = {
     idle: "Upload an invoice",
     reading: "Reading your invoice…",
@@ -91,7 +92,7 @@ export function App() {
           <img src="/logo.svg" alt="" width="32" height="32" />
           Crossfoot
         </a>
-        <ButtonLink icon={Upload} href={state.phase === "ready" ? `#/${state.id}` : "#/upload"}>
+        <ButtonLink icon={Upload} href={uploadHref}>
           {uploadLink}
         </ButtonLink>
       </header>
@@ -111,7 +112,7 @@ export function App() {
         ) : page === "spot" ? (
           <SpotScreen />
         ) : (
-          <Home finished={finished} />
+          <Home finished={finished} uploadHref={uploadHref} />
         )}
       </main>
     </>

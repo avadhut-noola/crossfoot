@@ -8,7 +8,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import type { Issue } from "./review.ts";
 
-type Look = "primary" | "secondary" | "quiet";
+type Look = "mark" | "primary" | "secondary" | "quiet";
 interface ButtonLook {
   look?: Look;
   icon?: LucideIcon;

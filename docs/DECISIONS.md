@@ -29,7 +29,7 @@ Checked 30 December 2026. Recheck before relying on these.
 
 ## Working rules
 - Protected `main`, short `feat/`, `fix/` and `docs/` branches, squash merge, one tag per milestone.
-- Biome and strict TypeScript; Ruff for Python. Vitest, pytest and one Playwright journey.
+- Biome and strict TypeScript; Ruff for Python. Vitest, pytest and Playwright.
 - `eval/gst_checks.py` and `eval/score.py` are a frozen reference. New rules go in `packages/gst-checks`.
 - Prompts are versioned. The 215 / 216 baseline belongs to version 1, `eval/extract_prompt.txt`. The app uses version 2, `model/prompts/v2.txt`.
 
@@ -56,20 +56,25 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
 
 ### M6: better experience
-Planned on 1 January 2027. It replaces the accuracy test. Steps 1 to 3 are done. The design rules are in [DESIGN.md](DESIGN.md).
+Planned on 1 January 2027. It replaces the accuracy test. Steps 1 to 4 are done. The design rules are in [DESIGN.md](DESIGN.md).
 
 | Step | What changes | Done when |
 |---|---|---|
 | 1. Design system | One font (Archivo), fixed sets of text sizes, spacing and colours, one icon set (Lucide), shared buttons, fields and messages, written down in `docs/DESIGN.md` | No one-off sizes or colours are left in the styles |
 | 2. Review screen | Export explains what is missing instead of being greyed out, a removed line can be undone, line items fit a phone, the bottom bar takes one row, and leaving with unsaved corrections gives a warning | Each has a browser test on desktop and phone sizes |
 | 3. Interactive parts | The sums are shown and update as you type, selecting a finding shows its place on a sample invoice, an optional "spot the mistake" round, progress across the samples, and a clear finish after export | Each works by keyboard and with reduced motion |
-| 4. Clean-up | Generic design, padded wording, unused code and repeated documentation removed; the 2.1 MB scan and 0.8 MB photo made smaller | Impeccable's scan has no unexplained findings, and every sample picture loads quickly on a phone connection |
+| 4. Clean-up | Generic design, padded wording, unused code and repeated documentation removed; the 2.1 MB scan and 0.8 MB photo made smaller | Impeccable's scan has no unexplained findings (its one note, a card on the home page's grey stage, is deliberate), and every sample picture loads quickly on a phone connection |
 | 5. Checks | Accessibility tests in CI, then a keyboard, zoom and phone check of every screen | No serious accessibility problems, and the live site is retested |
 
 Three choices made in step 3:
 - **Places are known for the samples only.** Patram does not say where it read a value, so an uploaded invoice shows no box instead of a guessed one.
 - **"Spot the mistake" makes a new invoice each time.** The checks in `packages/gst-checks` decide and explain what is wrong, so the round cannot teach a different rule.
 - **Progress lasts as long as the tab,** like everything else a visitor enters.
+
+Three choices made in step 4:
+- **Black, white and one highlighter** replaced the all-green look. Marking up an invoice is what the app does, so the yellow has a meaning.
+- **The first screen can be tried with one press.** See "First screen" in [DESIGN.md](DESIGN.md).
+- **The site uses smaller copies of the sample images.** All 10 together went from 3.6 MB to about 0.6 MB. The originals stay in `eval/images`, because they are what Patram read.
 
 People should come back because the app is useful and satisfying. There are no streaks, fake urgency or nagging.
 

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { expect, test } from "vitest";
 
 const read = (name: string) => readFileSync(`${import.meta.dirname}/../src/${name}`, "utf8");
@@ -41,4 +41,12 @@ test("screens use the shared buttons", () => {
     (name) => read(`${name}.tsx`).match(/<button\b/g) ?? [],
   );
   expect(own).toHaveLength(2);
+});
+
+test("the sample pictures stay small enough for a phone connection", () => {
+  const folder = `${import.meta.dirname}/../src/samples`;
+  const sizes = readdirSync(folder).map((name) => statSync(`${folder}/${name}`).size);
+  expect(sizes).toHaveLength(10);
+  expect(Math.max(...sizes)).toBeLessThan(300_000);
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(700_000);
 });

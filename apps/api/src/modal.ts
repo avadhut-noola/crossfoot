@@ -12,7 +12,7 @@ interface ReaderOutput {
   seconds: number;
 }
 
-export interface ModalKey {
+interface ModalKey {
   tokenId: string;
   tokenSecret: string;
 }

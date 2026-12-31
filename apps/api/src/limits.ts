@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import type { Counter, Store } from "./store.ts";
 
-export const PERSON_LIMIT = 2;
+const PERSON_LIMIT = 2;
 export const SITE_LIMIT = 8;
 export const WINDOW_SECONDS = 24 * 60 * 60;
 const SITE = "site";

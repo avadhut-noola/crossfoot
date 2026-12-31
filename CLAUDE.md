@@ -15,8 +15,8 @@ Read `docs/DECISIONS.md` and `docs/ARCHITECTURE.md` before planning. `docs/HANDO
 - Never push, deploy or run a paid GPU job without the owner's OK.
 
 ## Layout
-- Now: `apps/web` (React review screen), `packages/gst-checks` (rules, TypeScript), `model/` (Patram on Modal), `eval/` (Python reference, invoices, baseline test), `docs/`.
-- Planned: `apps/api`, `infra/`. See `docs/ARCHITECTURE.md`.
+- `apps/web` (React site), `apps/api` (upload API), `packages/gst-checks` (rules, TypeScript), `model/` (Patram on Modal), `infra/` (AWS), `eval/` (Python reference, invoices, baseline test), `docs/`.
+- Screens follow `docs/DESIGN.md`: use the values in `tokens.css` and the parts in `ui.tsx`.
 
 ## Commands
 - Lint: `npm run lint` and `python -m ruff check .`
