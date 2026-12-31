@@ -9,8 +9,8 @@ Agreed on 30 December 2026.
 | Backend | Hono (TypeScript) on AWS Lambda | Shares the checks package with the browser | FastAPI |
 | Website host | New AWS Amplify, Basic plan | $0, deploys when `main` changes, pauses at its limits instead of billing | Older Amplify Hosting, which charges per use |
 | GST checks | One TypeScript package, run in the browser and on Lambda | The browser must re-check every correction; a second Python copy could disagree | Python plus TypeScript |
-| Model host | Modal today, L4 or A10 GPU, off when idle. Hugging Face ZeroGPU planned | $30 monthly credit, quick setup | Gradio on ZeroGPU, once it is proven |
-| Uploads | 2 per person and 8 in total per day | Keeps GPU use inside the credit | Samples only |
+| Model host | Hugging Face ZeroGPU since 1 January 2027 | Free, no payment card, same results as Modal | Modal, kept ready as the backup |
+| Uploads | 2 per person and 8 in total per day | Keeps GPU use inside the free daily time | Samples only |
 | Storage | None for invoices | Privacy and cost | - |
 | Pages | One page per invoice | Multi-page is untested | - |
 | Licence | MIT | Simple and familiar | Apache 2.0 |
@@ -21,21 +21,21 @@ Checked 30 December 2026. Recheck before relying on these.
 | Host | Finding |
 |---|---|
 | Modal | Scales to zero. L4 about $0.74 an hour plus CPU and memory. GPUs need a payment card |
-| ZeroGPU | Free hosting needs a verified account over 30 days old. Move under way, see below |
+| ZeroGPU | Free hosting needs a verified account over 30 days old. In use, see below |
 | ECS with a GPU machine | AWS samples report about 7 to 20 minutes from idle. GPU quota defaults to 0 |
 | Google Colab | Terms bar web services and remote proxies |
 | Ollama | No Patram build found |
 | Static Space, Gradio-Lite | No server compute or secrets |
 
-### Planned move to ZeroGPU
-Decided on 1 January 2027. ZeroGPU would make uploads free to run, with no payment card behind them.
+### Move to ZeroGPU
+Done on 1 January 2027. Uploads are free to run, with no payment card behind them. The first upload through the live site took 17 seconds.
 
 1. **Now:** the Space runs on a friend's Hugging Face account, with their agreement, because ZeroGPU is already unlocked there.
 2. **From 30 January 2027:** it moves to the project owner's account. That account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email.
 
-**Modal stays live until every check below passes.** The friend only hosts the Space. The API calls it with the project owner's own token, so the friend's credentials are never part of Crossfoot.
+**Modal stays deployed as the backup.** If the Space is deleted or made private, uploads stop until the API is switched back. The friend only hosts the Space. The API calls it with the project owner's own token, so the friend's credentials are never part of Crossfoot.
 
-The code is ready in `model/space` and `apps/api/src/zerogpu.ts`, and works from upload to result with a stand-in for Patram. Two things shaped it:
+The code is in `model/space` and `apps/api/src/zerogpu.ts`. Two things shaped it:
 - **The Space keeps results itself,** in memory for 10 minutes under a random id. Gradio stops a read when the caller disconnects, and the API checks back in short requests.
 - **Gradio stays on version 5.** Version 6 and Patram's pinned `transformers` need different versions of `huggingface_hub`.
 
@@ -48,7 +48,7 @@ What Hugging Face documents (checked 1 January 2027):
 | Software | Gradio only, Python 3.12 or 3.10, PyTorch 2.8 or newer |
 | Time for one call | 60 seconds unless a longer time is set |
 
-Checks before switching:
+Checks made before switching:
 
 | Check | Result on 1 January 2027 |
 |---|---|
@@ -60,7 +60,7 @@ Checks before switching:
 
 The Space is public, so that the API can use the project owner's token. Strangers can call it, but calls without our token do not use our GPU time.
 
-Then publish the site, so the notice is ready, switch the API and test a live upload. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
+The steps for switching, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
 Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 

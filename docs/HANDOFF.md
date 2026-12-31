@@ -9,7 +9,7 @@
 
 ## Settled since this handoff
 - Name, frameworks, repo layout, licence, model host and where the checks run: see [DECISIONS.md](DECISIONS.md).
-- Modal replaces ZeroGPU as the first model host. A move to ZeroGPU is under way.
+- Modal replaces ZeroGPU as the first model host. Uploads moved to ZeroGPU on 1 January 2027, with Modal as the backup.
 - The current design is in [ARCHITECTURE.md](ARCHITECTURE.md). The first sketch and build order are in the Git history.
 
 ## Model facts
@@ -21,7 +21,7 @@
 ## Hosting facts (checked December 2026; recheck before relying on them)
 - ZeroGPU: Gradio only. Free account must be over 30 days old with verified email; up to 2 Spaces. Daily GPU quota: 2 min signed out, 5 min free account.
 - To verify: whether calls from our own website count against the visitor's quota or ours.
-- To verify: that Patram loads and runs on ZeroGPU. Not yet tried.
+- Verified on 1 January 2027: Patram loads and runs on ZeroGPU.
 - Fargate has no GPU support. Always-on EC2 g6.xlarge in Mumbai is about $705/month, so avoid it.
 - Later option: Modal, about $1.50 per active hour on an A10 (estimate), $30/month credit.
 
