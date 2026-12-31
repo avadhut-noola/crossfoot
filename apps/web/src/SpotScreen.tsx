@@ -65,7 +65,8 @@ export function SpotScreen() {
         type="button"
         key={field}
         className={`printed ${answer ? "answer" : ""} ${wrong ? "fine" : ""}`}
-        aria-label={`${fieldLabel(field)}: ${text}`}
+        // A name that differs from the words on screen breaks voice control.
+        aria-label={label ? undefined : `${fieldLabel(field)}: ${text}`}
         aria-disabled={outcome !== null}
         onClick={() => choose(field)}
       >
@@ -93,7 +94,7 @@ export function SpotScreen() {
       <section className="slip" aria-label="Invoice with a mistake">
         <div className="slip-head">
           <strong>{invoice.supplier_name}</strong>
-          {value("supplier_gstin", invoice.supplier_gstin ?? "", "GSTIN")}
+          {value("supplier_gstin", invoice.supplier_gstin ?? "", "Supplier GSTIN")}
           {value("buyer_gstin", invoice.buyer_gstin ?? "", "Buyer GSTIN")}
           {value("place_of_supply", invoice.place_of_supply ?? "", "Place of supply")}
         </div>

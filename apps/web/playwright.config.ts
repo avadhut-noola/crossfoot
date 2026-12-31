@@ -13,6 +13,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL: SITE,
+    // A missing button should fail fast, not after the whole test time.
+    actionTimeout: 10_000,
     // Uses the installed Chrome, which GitHub's Ubuntu runners also have, so nothing is downloaded.
     channel: "chrome",
   },

@@ -49,7 +49,7 @@ Lucide only, 20 px, always next to words. The one exception is the bin beside a 
 - Show the sum, not only the verdict, and update it as people type.
 - When a field has the focus, show where its value is printed. On a phone, bring that part of the invoice to the top of the screen.
 - End a task with what was done and one next step.
-- No timers, streaks or celebrations. The only movement is scrolling and the highlighter's short sweep, and both stop when the device asks for less motion.
+- No timers, streaks or celebrations. The only movement is scrolling, the highlighter's short sweep and the playful line on the home page. All of it stops when the device asks for less motion.
 - Tables too narrow for their columns become small labelled forms. Nothing scrolls sideways.
 
 ## First screen
@@ -59,6 +59,7 @@ The home page opens with the app at work, not a picture of it. Press a total, an
 - **A quiet hint beside it:** "Press a total to see how it is checked." No pop-ups or pulsing dots.
 - **The answer appears at once, next to the press** ([microinteractions](https://www.nngroup.com/articles/microinteractions/), [Doherty threshold](https://lawsofux.com/doherty-threshold/)).
 - **Nothing jumps.** The card keeps its height between totals.
+- **One playful line above the headline.** Jumbled digits settle into a short joke, and each press shows another. It is small and grey, moves only once per press, and stays still when the device asks for less motion. The jokes are about sums and never about the visitor's own invoice.
 - It uses the real sample, sums and checks, so it cannot promise something the app does not do.
 
 Ramp's home page, which shows an invoice beside its filled-in fields, inspired the layout. A small effect in the navigation bar was considered and dropped, because it would not show what Crossfoot does.

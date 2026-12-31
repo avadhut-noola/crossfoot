@@ -209,6 +209,40 @@ input::file-selector-button:hover {
   letter-spacing: -0.025em;
   line-height: 1.02;
 }
+.aside {
+  max-width: 100%;
+  margin: 0 0 var(--space-3) calc(-1 * var(--space-2));
+  color: var(--ink-soft);
+  text-align: left;
+}
+.aside-text {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+.joke {
+  /* The finished words set the width, because jumbled digits are wider and would push the hint. */
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.joke-width {
+  visibility: hidden;
+}
+.jumble {
+  position: absolute;
+  left: 0;
+}
+.again {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-decoration: underline dotted;
+  text-underline-offset: var(--space-1);
+}
 .hero .actions {
   margin-top: 0;
 }
@@ -834,6 +868,18 @@ h2:focus {
   .top .icon,
   .export .icon,
   .export .wide {
+    display: none;
+  }
+}
+
+/* A phone on its side, or a page zoomed to 400%: pinned bars would cover the form. */
+@media (max-height: 420px) {
+  .paper,
+  .export,
+  .verdict {
+    position: static;
+  }
+  .close-up {
     display: none;
   }
 }
