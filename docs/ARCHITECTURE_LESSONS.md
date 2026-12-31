@@ -19,13 +19,13 @@ flowchart LR
 
 | Layer | Use case | Status |
 |---|---|---|
-| Image quality check | 1. Blurry photo | Planned, M4 |
+| Image quality check | 1. Blurry photo | Built, M4 |
 | GST checks | 1. Blurry photo | Built, M1 |
 | Person confirms key fields | 2. Partly hidden value | Built, M3 |
-| Waiting state and fallback GPU | 3. No GPU free | Fallback built in M2; waiting state planned, M4 |
+| Waiting state and fallback GPU | 3. No GPU free | Fallback built in M2; waiting state built in M4 |
 | Varied samples and scoring | 4. Unfamiliar layouts | Scoring built in M2; varied samples planned, M6 |
-| Notice and data limits | 5. Results kept by the host | Planned, M4 |
-| Upload limits and budget | 6. Spending | Budget set; limits planned, M4 |
+| Notice and data limits | 5. Results kept by the host | Built, M4 |
+| Upload limits and budget | 6. Spending | Budget set; limits built in M4 |
 
 ## 1. A blurry photo produces invented values
 - **Finding:** on the blurry invoice, Patram returned numbers that are not on the page instead of null. Only 12 of 24 values were right.
@@ -54,7 +54,7 @@ flowchart LR
 ## 5. The host keeps results after we are done
 - **Finding:** Modal's documentation says results of background calls stay available for up to 7 days.
 - **Why it matters:** "we do not store your invoice" is true of Crossfoot, but not of the whole system.
-- **Design response:** the upload notice states the 7 days, visitors confirm that the invoice is fictional, and invoice contents are never logged. M4 looks for a way to delete results sooner.
+- **Design response:** the upload notice states the 7 days, visitors confirm that the invoice is fictional, and invoice contents are never logged. Deleting results sooner is still untested.
 - **Remaining risk:** a visitor can ignore the notice and upload a real invoice.
 
 ## 6. A budget cap may not be exact

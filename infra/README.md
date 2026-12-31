@@ -5,7 +5,7 @@
 ## Before the first deploy
 1. Deploy the reader: `cd model`, then `modal deploy modal_app.py`.
 2. Create a Modal token for the API only, so it can be revoked on its own.
-3. Save its two parts as encrypted parameters named `/crossfoot/modal-token-id` and `/crossfoot/modal-token-secret` in AWS Systems Manager. Never put them in a file here.
+3. Run `infra/save-modal-key.ps1` and paste the two parts when asked. It saves them as encrypted parameters in AWS Systems Manager, on the free Standard tier. Never put them in a file here.
 
 ## Deploy
 Always name the AWS profile, so the default one is never used.
