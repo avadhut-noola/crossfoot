@@ -45,5 +45,5 @@ for (const file of readdirSync(images).sort()) {
   };
   console.log(name, "ok", result.seconds, waited);
   // Saved after every page so that a later failure does not waste GPU time.
-  writeFileSync(out, `${JSON.stringify(run, null, 1)}\n`);
+  writeFileSync(out, `${JSON.stringify(run, null, 2)}\n`);
 }
