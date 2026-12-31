@@ -22,7 +22,7 @@ const app = createApp({
   store: memoryStore(),
   salt: "local",
   open: process.env.UPLOADS_ENABLED !== "false",
-  origins: ["http://localhost:5173", "http://localhost:4173"],
+  origins: ["http://localhost:5173", process.env.SITE ?? "http://localhost:4173"],
   ipOf: (c) => getConnInfo(c).remote.address ?? "unknown",
 });
 

@@ -58,6 +58,12 @@ test("upload a photo and a PDF, review them, then reach the limit", async ({ pag
   await page.getByRole("button", { name: "Upload another" }).click();
   await expect(page.getByRole("heading", { name: "Upload limit reached" })).toBeVisible();
   await expect(page.getByText(/You have used your 2 uploads\. Come back after/)).toBeVisible();
+
+  // The second upload was never exported and cannot be read again today.
+  const warning = page.waitForEvent("dialog");
+  const reload = page.reload();
+  await (await warning).accept();
+  await reload;
 });
 
 test("a blurry photo is refused before it is sent", async ({ page }) => {

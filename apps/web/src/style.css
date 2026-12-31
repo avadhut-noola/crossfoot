@@ -4,6 +4,10 @@
   box-sizing: border-box;
   min-width: 0;
 }
+html {
+  /* Keeps a focused field clear of the export bar. */
+  scroll-padding-bottom: calc(2 * var(--space-7));
+}
 body {
   margin: 0;
   background: var(--page);
@@ -132,6 +136,11 @@ input::file-selector-button:hover {
   height: 24px;
   margin: 0;
   accent-color: var(--brand);
+}
+/* Export moves here even after a mouse click, so the ring always shows. */
+.checkbox input:focus {
+  outline: 3px solid var(--changed);
+  outline-offset: 2px;
 }
 .panel {
   max-width: 680px;
@@ -360,18 +369,27 @@ input::file-selector-button:hover {
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
-.restart {
+.hint {
+  font-size: var(--text-sm);
+}
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.work > .undo {
   margin-top: var(--space-4);
 }
 
-.table-scroll {
-  position: relative;
+.lines {
+  container-type: inline-size;
   margin-bottom: var(--space-3);
-  overflow-x: auto;
 }
 table {
   width: 100%;
-  min-width: 590px;
   table-layout: fixed;
   border-collapse: collapse;
 }
@@ -411,15 +429,61 @@ td .input {
   text-align: end;
 }
 
+.cell-label {
+  display: none;
+}
+/* Too narrow for seven columns, so each line becomes a small form. */
+@container (max-width: 589px) {
+  table,
+  tbody {
+    display: block;
+  }
+  thead {
+    display: none;
+  }
+  tbody {
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--space-2);
+  }
+  td {
+    grid-column: span 2;
+    padding: 0;
+  }
+  td:only-child {
+    grid-column: 1 / -1;
+  }
+  .cell-description {
+    grid-column: 1 / 6;
+  }
+  .cell-remove {
+    grid-row: 1;
+    grid-column: 6;
+    align-self: end;
+  }
+  .cell-gst_percent,
+  .cell-amount {
+    grid-column: span 3;
+  }
+  .cell-label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}
+
 .export {
   position: sticky;
   bottom: 0;
   display: flex;
   grid-column: 1 / -1;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-4);
   margin: var(--space-5) calc(-1 * var(--page-edge)) 0;
   padding: var(--space-3) var(--page-edge);
   background: var(--surface);
@@ -433,7 +497,7 @@ td .input {
 }
 .export div {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   gap: var(--space-2);
 }
 
@@ -485,12 +549,16 @@ td .input {
   }
   .paper {
     position: static;
-    max-height: 55vh;
+    max-height: 40vh;
   }
   .work > section {
     padding: var(--space-4);
   }
-  .export .button {
-    padding-inline: var(--space-3);
+}
+@media (max-width: 480px) {
+  .top .icon,
+  .export .icon,
+  .export .wide {
+    display: none;
   }
 }

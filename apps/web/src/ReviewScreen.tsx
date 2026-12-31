@@ -1,6 +1,5 @@
 import type { SeenInvoice } from "@crossfoot/gst-checks";
 import {
-  ArrowDown,
   ArrowLeft,
   FileBraces,
   FileSpreadsheet,
@@ -10,13 +9,14 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { type Dispatch, useRef, useState } from "react";
+import { type Dispatch, useState } from "react";
 import type { Doc } from "./doc.ts";
 import { canExport, downloadExcel, downloadJson } from "./export.ts";
 import {
   type Action,
   CONFIRM_FIELDS,
   type ConfirmField,
+  changes,
   evaluate,
   fieldLabel,
   type HeaderField,
@@ -25,6 +25,7 @@ import {
   LINE_LABELS,
   type LineField,
   type Review,
+  type Values,
   worst,
 } from "./review.ts";
 import { Button, ButtonLink, Checkbox, StatusText } from "./ui.tsx";
@@ -53,12 +54,18 @@ const isConfirmField = (field: HeaderField): field is ConfirmField =>
   (CONFIRM_FIELDS as readonly string[]).includes(field);
 
 const inputId = (field: string) => `field-${field.replaceAll(".", "-")}`;
+const confirmId = (field: string) => `confirm-${field}`;
 
-function focusField(field: string) {
-  const input = document.getElementById(inputId(field));
-  input?.scrollIntoView({ block: "center" });
-  input?.focus({ preventScroll: true });
+function focusOn(id: string) {
+  const element = document.getElementById(id);
+  element?.scrollIntoView({ block: "center" });
+  element?.focus({ preventScroll: true });
 }
+
+// A minus sign is missing from phone number pads, so round-off keeps the full keyboard.
+const NUMBERS = new Set(["quantity", "rate", "gst_percent", "amount", ...TOTALS]);
+const keyboard = (field: string) =>
+  NUMBERS.has(field) && field !== "round_off" ? "decimal" : undefined;
 
 function Messages({ id, issues }: { id: string; issues: Issue[] }) {
   if (issues.length === 0) return null;
@@ -78,24 +85,34 @@ interface Props {
   review: Review;
   seen: SeenInvoice[];
   dispatch: Dispatch<Action>;
-  onExport: () => void;
+  onExport: (values: Values) => void;
 }
 
 export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
   const [zoomed, setZoomed] = useState(false);
+  const [justRemoved, setJustRemoved] = useState(false);
   const [exportError, setExportError] = useState(false);
-  const lastVisited = useRef(-1);
+  /** Set once a person tries to export too early, to show what is missing. */
+  const [asked, setAsked] = useState(false);
   const { original, values, confirmed } = review;
+  const missing = CONFIRM_FIELDS.filter((field) => !confirmed.includes(field));
+  const lastRemoved = review.removed.at(-1);
   const result = evaluate(values, seen);
   const flagged = result.issues.filter(({ severity }) => severity !== "unchecked");
   const ready = canExport(review);
   const issuesFor = (field: string) => result.issues.filter((issue) => issue.field === field);
 
   const runExport = async (save: typeof downloadExcel | typeof downloadJson) => {
+    const [first] = missing;
+    if (first) {
+      setAsked(true);
+      focusOn(confirmId(first));
+      return;
+    }
     try {
       await save(review, result, doc.source);
       setExportError(false);
-      onExport();
+      onExport(values);
     } catch {
       setExportError(true);
     }
@@ -113,6 +130,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
           value={values.header[field]}
           placeholder="Not read"
           autoComplete="off"
+          inputMode={keyboard(field)}
           spellCheck={false}
           className={`input ${worst(issues) ?? ""} ${TOTALS.includes(field) ? "number" : ""}`}
           aria-invalid={worst(issues) === "error"}
@@ -134,6 +152,8 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
         )}
         {isConfirmField(field) && (
           <Checkbox
+            id={confirmId(field)}
+            aria-describedby={asked && !confirmed.includes(field) ? `${id}-hint` : undefined}
             checked={confirmed.includes(field)}
             onChange={(event) => dispatch({ type: "confirm", field, on: event.target.checked })}
           >
@@ -141,6 +161,13 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
               ? `${LABELS[field]} matches the invoice`
               : `${LABELS[field]} is missing or unreadable on the invoice`}
           </Checkbox>
+        )}
+        {asked && isConfirmField(field) && !confirmed.includes(field) && (
+          <div className="hint" id={`${id}-hint`}>
+            <StatusText status="warning">
+              Compare this with the invoice, then tick it to export.
+            </StatusText>
+          </div>
         )}
       </div>
     );
@@ -178,7 +205,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
             <ul className="findings">
               {flagged.map((issue) => (
                 <li key={`${issue.field}-${issue.code}`} className={issue.severity}>
-                  <button type="button" onClick={() => focusField(issue.field)}>
+                  <button type="button" onClick={() => focusOn(inputId(issue.field))}>
                     <StatusText status={issue.severity}>{fieldLabel(issue.field)}</StatusText>
                     <span className="detail">{issue.message}</span>
                   </button>
@@ -214,7 +241,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
 
         <section aria-labelledby="lines-title">
           <h2 id="lines-title">Line items</h2>
-          <div className="table-scroll">
+          <div className="lines">
             <table>
               <thead>
                 <tr>
@@ -242,7 +269,10 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                         const state = worst(issuesFor(path));
                         const edited = line[field] !== (before?.[field] ?? "");
                         return (
-                          <td key={field}>
+                          <td key={field} className={`cell-${field}`}>
+                            <span className="cell-label" aria-hidden="true">
+                              {LINE_LABELS[field]}
+                            </span>
                             <input
                               id={inputId(path)}
                               aria-label={fieldLabel(path)}
@@ -255,6 +285,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                               value={line[field]}
                               placeholder="Not read"
                               autoComplete="off"
+                              inputMode={keyboard(field)}
                               onChange={(event) =>
                                 dispatch({
                                   type: "line",
@@ -267,12 +298,15 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                           </td>
                         );
                       })}
-                      <td>
+                      <td className="cell-remove">
                         <Button
                           look="quiet"
                           icon={Trash2}
                           aria-label={`Remove line ${i + 1}`}
-                          onClick={() => dispatch({ type: "remove-line", id: line.id })}
+                          onClick={() => {
+                            dispatch({ type: "remove-line", id: line.id });
+                            setJustRemoved(true);
+                          }}
                         />
                       </td>
                     </tr>
@@ -289,6 +323,28 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
             </table>
           </div>
           <Messages id="lines-messages" issues={issuesFor("line_items")} />
+          <div role="status">
+            {lastRemoved && (
+              <p className="undo">
+                Removed {lastRemoved.line.description || "a blank line"}.
+                <Button
+                  look="quiet"
+                  icon={Undo2}
+                  // The bin that had the focus is gone, so carry on from here.
+                  autoFocus={justRemoved}
+                  key={lastRemoved.line.id}
+                  onClick={() => {
+                    dispatch({ type: "restore-line" });
+                    setTimeout(() =>
+                      focusOn(inputId(`line_items.${lastRemoved.index}.description`)),
+                    );
+                  }}
+                >
+                  Put it back
+                </Button>
+              </p>
+            )}
+          </div>
           <Button
             icon={Plus}
             id={inputId("line_items")}
@@ -302,12 +358,21 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
           <h2 id="totals-title">Tax and totals (₹)</h2>
           <div className="fields">{TOTALS.map(headerField)}</div>
         </section>
-        {review.values !== original && (
-          <p className="restart">
+        {changes(review).length > 0 ? (
+          <p className="undo">
             <Button icon={Undo2} onClick={() => dispatch({ type: "reset" })}>
               Undo all my changes
             </Button>
           </p>
+        ) : (
+          review.beforeReset && (
+            <p className="undo" role="status">
+              Your changes and ticks were cleared.
+              <Button icon={Undo2} onClick={() => dispatch({ type: "undo-reset" })}>
+                Put them back
+              </Button>
+            </p>
+          )
         )}
       </div>
 
@@ -319,40 +384,23 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
               ? flagged.length > 0
                 ? `Ready. ${flagged.length} open ${flagged.length === 1 ? "finding goes" : "findings go"} into the file.`
                 : "Ready to export."
-              : `${confirmed.length} of ${CONFIRM_FIELDS.length} key fields confirmed`}
+              : asked
+                ? `Confirm ${missing.length} more to export`
+                : `${confirmed.length} of ${CONFIRM_FIELDS.length} confirmed`}
         </p>
         <div>
-          {!ready && (
-            <Button
-              look="quiet"
-              icon={ArrowDown}
-              onClick={() => {
-                // Steps on from the last field visited, so repeated clicks reach each one in turn.
-                for (let step = 1; step <= CONFIRM_FIELDS.length; step++) {
-                  const index = (lastVisited.current + step) % CONFIRM_FIELDS.length;
-                  const field = CONFIRM_FIELDS[index];
-                  if (field && !confirmed.includes(field)) {
-                    lastVisited.current = index;
-                    focusField(field);
-                    return;
-                  }
-                }
-              }}
-            >
-              Next to confirm
-            </Button>
-          )}
-          <Button icon={FileBraces} disabled={!ready} onClick={() => runExport(downloadJson)}>
+          <Button icon={FileBraces} onClick={() => runExport(downloadJson)}>
             JSON
           </Button>
           <Button
             look="primary"
             icon={FileSpreadsheet}
-            disabled={!ready}
             aria-describedby="export-status"
             onClick={() => runExport(downloadExcel)}
           >
-            Export to Excel
+            <span>
+              <span className="wide">Export to </span>Excel
+            </span>
           </Button>
         </div>
       </section>

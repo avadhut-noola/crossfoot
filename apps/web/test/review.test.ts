@@ -60,7 +60,47 @@ describe("correcting", () => {
       "line_items.2.hsn",
       "line_items (removed)",
     ]);
-    expect(apply(edited, { type: "reset" })).toEqual(start);
+  });
+
+  it("puts removed lines back where they were, latest first", () => {
+    const start = open("01_clean_intra");
+    const removed = apply(
+      start,
+      { type: "remove-line", id: "read-0" },
+      { type: "remove-line", id: "read-1" },
+      { type: "header", field: "supplier_name", value: "New name" },
+    );
+    const one = apply(removed, { type: "restore-line" });
+    expect(one.values.lines.map(({ id }) => id)).toEqual(["read-1", "read-2"]);
+    const both = apply(one, { type: "restore-line" }, { type: "restore-line" });
+    expect(both.values.lines).toEqual(start.values.lines);
+    expect(changes(both).map(({ field }) => field)).toEqual(["supplier_name"]);
+  });
+
+  it("never gives a new line the id of a removed one", () => {
+    const review = apply(
+      open("01_clean_intra"),
+      { type: "add-line" },
+      { type: "remove-line", id: "added-1" },
+      { type: "add-line" },
+      { type: "restore-line" },
+    );
+    const ids = review.values.lines.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("clears everything on reset, and can bring it back until the next action", () => {
+    const start = open("01_clean_intra");
+    const edited = apply(
+      start,
+      { type: "header", field: "supplier_name", value: "New name" },
+      { type: "confirm", field: "grand_total", on: true },
+    );
+    const cleared = apply(edited, { type: "reset" });
+    expect({ ...cleared, beforeReset: null }).toEqual(start);
+    expect(apply(cleared, { type: "undo-reset" })).toEqual(edited);
+    const moved = apply(cleared, { type: "confirm", field: "buyer_gstin", on: true });
+    expect(apply(moved, { type: "undo-reset" })).toEqual(moved);
   });
 
   it("survives a model answer that is not an invoice", () => {

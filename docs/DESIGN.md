@@ -36,7 +36,12 @@ Colour is never the only sign. A status always has its icon and words.
 | `Panel` | A screen with a single message or task |
 
 ## Icons
-Lucide only, 20 px, always next to words. The one exception is the bin beside a line item, which has a spoken label.
+Lucide only, 20 px, always next to words. The one exception is the bin beside a line item, which has a spoken label. Phones hide some icons to save space, never the words.
+
+## Behaviour
+- Never grey out the main action of a review. Let people press it, then show what is missing and take them there.
+- Offer undo instead of asking "are you sure?". Leaving the page with unsaved work is the one exception, because it cannot be undone.
+- Tables too narrow for their columns become small labelled forms. Nothing scrolls sideways.
 
 ## Words
 Say what happened and what to do next. Use the words on a GST invoice, such as "Taxable value". No jargon, no exclamation marks and no blame.

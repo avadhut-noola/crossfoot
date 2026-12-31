@@ -56,7 +56,7 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
 
 ### M6: better experience
-Planned on 1 January 2027. It replaces the accuracy test. Step 1 is done: see [DESIGN.md](DESIGN.md).
+Planned on 1 January 2027. It replaces the accuracy test. Steps 1 and 2 are done. The design rules are in [DESIGN.md](DESIGN.md).
 
 | Step | What changes | Done when |
 |---|---|---|
