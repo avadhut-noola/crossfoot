@@ -53,10 +53,12 @@ Checks before switching:
 | Check | Result on 1 January 2027 |
 |---|---|
 | Patram loads and runs in a private Space | **Passed.** It loaded in under a minute after the build |
-| All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **3 of 10 read,** each identical to Modal's result, before the signed-out GPU time ran out |
-| Whose daily GPU time our API calls use | **Partly known.** Calls without a token count as signed out, 2 minutes a day, and not against the account that owns the Space. Calls with a token are not tested |
-| Waiting time, and whether 8 uploads fit into a day | Reads took 7 to 11 seconds, against 12 to 15 on Modal, or 9 to 16 with the wait for a GPU. Start from sleep is not measured |
-| What Hugging Face keeps after a read | Not checked |
+| All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **Passed.** All 10 results are identical to Modal's, including the made-up values on the blurry invoice. Saved in `eval/runs/2027-01-01-zerogpu.json` |
+| Whose daily GPU time our API calls use | Calls without a token count as signed out, 2 minutes a day. Calls with a token get the 5 minutes of a free account. Still to confirm: that this is the token's account, not the Space owner's |
+| Waiting time, and whether 8 uploads fit into a day | **Passed for GPU time.** 10 reads used 1.3 of the 5 minutes, and each took 8 to 15 seconds with the wait. Start from sleep is not measured |
+| What Hugging Face keeps after a read | **Not documented.** The privacy policy (28 March 2023) and the Spaces docs say nothing about request content or give a time limit. Our own code keeps a result in memory for 10 minutes. The upload notice must say this plainly |
+
+The Space is public, so that the API can use the project owner's token. Strangers can call it, but calls without our token do not use our GPU time.
 
 Then switch the API, change the upload notice and test live uploads. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
