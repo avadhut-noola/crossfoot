@@ -51,14 +51,29 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 | M3 | Review screen with the 10 samples | Pick a sample, see findings, correct, confirm and export |
 | M4 | Live uploads with limits | Upload, quality check, clear errors; limits pass their tests |
 | M5 | Public launch | Live, with README, screenshots and GIF |
-| M6 | Evaluation | About 50 invoices, Patram against Qwen3.5-9B |
+| M6 | Better experience | The steps under "M6: better experience" are done and tested on the live site |
 
-The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so varied invoices moved to M6. The 10 existing samples stay, because they work without a GPU.
+The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
+
+### M6: better experience
+Planned on 1 January 2027. It replaces the accuracy test.
+
+| Step | What changes | Done when |
+|---|---|---|
+| 1. Design system | One font (Archivo), fixed sets of text sizes, spacing and colours, one icon set (Lucide), shared buttons, fields and messages, written down in `docs/DESIGN.md` | No one-off sizes or colours are left in the styles |
+| 2. Review screen | Export explains what is missing instead of being greyed out, a removed line can be undone, line items fit a phone, the bottom bar takes one row, and leaving with unsaved corrections gives a warning | Each has a browser test on desktop and phone sizes |
+| 3. Interactive parts | The sums are shown and update as you type, selecting a finding shows its place on a sample invoice, an optional "spot the mistake" round, progress across the samples, and a clear finish after export | Each works by keyboard and with reduced motion |
+| 4. Clean-up | Generic design, padded wording, unused code and repeated documentation removed; the 2.1 MB scan and 0.8 MB photo made smaller | Impeccable's scan has no unexplained findings, and every sample picture loads quickly on a phone connection |
+| 5. Checks | Accessibility tests in CI, then a keyboard, zoom and phone check of every screen | No serious accessibility problems, and the live site is retested |
+
+People should come back because the app is useful and satisfying. There are no streaks, fake urgency or nagging.
+
+Sources: Laws of UX, GOV.UK Design System, Nielsen Norman Group, Vercel's Web Interface Guidelines and Deceptive Patterns.
 
 ## Assets
 | Asset | Needed by |
 |---|---|
 | Logo and favicon (SVG) | M3 |
-| About 40 more fictional invoices in varied layouts | M6 |
+| New screenshots and demo GIF after the redesign | M6 |
 | Screenshots: samples, review, findings, export | M5 |
 | Demo GIF, about 20 seconds: sample, flag, fix, export | M5 |
