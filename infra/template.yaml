@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Crossfoot upload API. Every name starts with crossfoot- so the deploy user can be limited to it.
+
+Parameters:
+  UploadsEnabled:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: Set to false to close uploads. The samples keep working.
+  AllowedOrigins:
+    Type: String
+    Default: http://localhost:5173,http://localhost:4173
+    Description: Websites whose pages may call the API, separated by commas.
+
+Resources:
+  # Upload counts and job ids only. No invoice data and no raw IP addresses.
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: crossfoot-limits
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: id, AttributeType: S }]
+      KeySchema: [{ AttributeName: id, KeyType: HASH }]
+      TimeToLiveSpecification: { AttributeName: expires_at, Enabled: true }
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/crossfoot-api
+      RetentionInDays: 7
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: crossfoot-api-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: crossfoot-api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Table.Arn
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/crossfoot/modal-token-*
+
+  Api:
+    Type: AWS::Serverless::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: crossfoot-api
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      CodeUri: ../apps/api/dist
+      Handler: index.handler
+      MemorySize: 512
+      Timeout: 30
+      # Caps how much a flood of requests can cost.
+      ReservedConcurrentExecutions: 5
+      Role: !GetAtt Role.Arn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          UPLOADS_ENABLED: !Ref UploadsEnabled
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+      # Public on purpose. The upload limits are inside the API.
+      FunctionUrlConfig:
+        AuthType: NONE
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiUrl.FunctionUrl

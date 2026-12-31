@@ -120,8 +120,13 @@ button.link {
 .top :focus-visible {
   outline-color: #fff;
 }
-.top button {
-  border-color: #fff;
+.top .button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .home {
@@ -426,18 +431,68 @@ button.remove {
   gap: 8px;
 }
 
-dialog {
-  max-width: min(460px, calc(100vw - 32px));
-  padding: 24px;
+.panel {
+  max-width: 680px;
+  margin: clamp(16px, 5vw, 56px) auto;
+  padding: clamp(20px, 4vw, 40px);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.panel h2 {
+  margin-top: 28px;
+  margin-bottom: 4px;
+}
+.file {
+  display: block;
+  margin-block: 20px 8px;
+  padding: 20px;
+  border: 2px dashed #7d9384;
+  border-radius: 6px;
+}
+.file span {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.file input:not([type="checkbox"]) {
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  color: var(--ink);
 }
-dialog::backdrop {
-  background: rgb(12 33 25 / 60%);
+.file input::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
-dialog form {
-  margin-top: 16px;
+.problem {
+  padding: 10px 14px;
+  background: var(--red-wash);
+  color: var(--red);
+}
+.preview {
+  display: block;
+  width: min(100%, 320px);
+  max-height: 340px;
+  border: 1px solid var(--rule);
+  object-fit: cover;
+  object-position: top;
+}
+.elapsed {
+  font-size: 40px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 @media (max-width: 960px) {

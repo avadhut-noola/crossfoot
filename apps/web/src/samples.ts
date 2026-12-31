@@ -1,20 +1,11 @@
 import run from "../../../eval/runs/2026-12-31-modal.json";
+import type { Doc, Source } from "./doc.ts";
 
 const images = import.meta.glob<string>("../../../eval/images/*.png", {
   eager: true,
   import: "default",
   query: "?url",
 });
-
-export interface Sample {
-  id: string;
-  title: string;
-  note: string;
-  image: string;
-  /** Exactly what Patram returned. */
-  raw: unknown;
-  seconds: number;
-}
 
 const reads = run.reads.v2;
 type SampleId = keyof typeof reads;
@@ -40,19 +31,25 @@ const TEXT: [SampleId, title: string, note: string][] = [
   ],
 ];
 
-export const samples: Sample[] = TEXT.map(([id, title, note]) => ({
-  id,
-  title,
-  note,
-  image: images[`../../../eval/images/${id}.png`] ?? "",
-  raw: reads[id].data,
-  seconds: reads[id].seconds,
-}));
-
-export const source = {
+export const source: Source = {
   model: "Patram 1.5",
   model_id: run.model,
   revision: run.revision,
   prompt: "v2",
   read_at: run.started,
 };
+
+const readDate = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "long",
+  timeZone: "Asia/Kolkata",
+}).format(new Date(run.started));
+
+export const samples: Doc[] = TEXT.map(([id, title, note]) => ({
+  id,
+  title,
+  note,
+  image: images[`../../../eval/images/${id}.png`] ?? "",
+  raw: reads[id].data,
+  readBy: `Read earlier by Patram 1.5 on ${readDate}, in ${Math.round(reads[id].seconds)} seconds.`,
+  source,
+}));

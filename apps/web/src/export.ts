@@ -1,4 +1,5 @@
 import type { SheetData } from "write-excel-file/browser";
+import type { Source } from "./doc.ts";
 import {
   CONFIRM_FIELDS,
   type ConfirmField,
@@ -11,9 +12,6 @@ import {
   type Result,
   type Review,
 } from "./review.ts";
-import type { source } from "./samples.ts";
-
-export type Source = typeof source;
 
 export const canExport = (review: Review) =>
   CONFIRM_FIELDS.every((field) => review.confirmed.includes(field));

@@ -1,5 +1,6 @@
 import type { SeenInvoice } from "@crossfoot/gst-checks";
 import { type Dispatch, useRef, useState } from "react";
+import type { Doc } from "./doc.ts";
 import { canExport, downloadExcel, downloadJson } from "./export.ts";
 import {
   type Action,
@@ -14,7 +15,6 @@ import {
   type LineField,
   type Review,
 } from "./review.ts";
-import { type Sample, source } from "./samples.ts";
 
 const DETAILS: HeaderField[] = [
   "supplier_name",
@@ -35,11 +35,6 @@ const CHECKS: [label: string, codes: Issue["code"][]][] = [
   ["Taxable value plus tax gives the total", ["grand_total"]],
   ["Tax type fits the states", ["tax_type_place"]],
 ];
-
-const readDate = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "long",
-  timeZone: "Asia/Kolkata",
-}).format(new Date(source.read_at));
 
 const isConfirmField = (field: HeaderField): field is ConfirmField =>
   (CONFIRM_FIELDS as readonly string[]).includes(field);
@@ -71,14 +66,14 @@ function Messages({ id, issues }: { id: string; issues: Issue[] }) {
 }
 
 interface Props {
-  sample: Sample;
+  doc: Doc;
   review: Review;
   seen: SeenInvoice[];
   dispatch: Dispatch<Action>;
   onExport: () => void;
 }
 
-export function ReviewScreen({ sample, review, seen, dispatch, onExport }: Props) {
+export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
   const [zoomed, setZoomed] = useState(false);
   const [exportError, setExportError] = useState(false);
   const lastVisited = useRef(-1);
@@ -90,7 +85,7 @@ export function ReviewScreen({ sample, review, seen, dispatch, onExport }: Props
 
   const runExport = async (save: typeof downloadExcel | typeof downloadJson) => {
     try {
-      await save(review, result, source);
+      await save(review, result, doc.source);
       setExportError(false);
       onExport();
     } catch {
@@ -119,7 +114,7 @@ export function ReviewScreen({ sample, review, seen, dispatch, onExport }: Props
         <Messages id={`${id}-messages`} issues={issues} />
         {changed && (
           <p className="changed">
-            Patram read: {original.header[field] || "nothing"}
+            Read as: {original.header[field] || "nothing"}
             <button
               type="button"
               className="link"
@@ -156,21 +151,14 @@ export function ReviewScreen({ sample, review, seen, dispatch, onExport }: Props
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: lets keyboard users scroll the image */}
         <section className="paper-scroll" tabIndex={0} aria-label="Invoice image">
-          <img
-            src={sample.image}
-            alt={`Sample invoice: ${sample.title}`}
-            className={zoomed ? "zoomed" : ""}
-          />
+          <img src={doc.image} alt={`Invoice: ${doc.title}`} className={zoomed ? "zoomed" : ""} />
         </section>
       </div>
 
       <div className="work">
-        <h1>{sample.title}</h1>
-        <p>{sample.note}</p>
-        <p className="small">
-          Read earlier by {source.model} on {readDate}, in {Math.round(sample.seconds)} seconds. The
-          checks below run live.
-        </p>
+        <h1>{doc.title}</h1>
+        <p>{doc.note}</p>
+        <p className="small">{doc.readBy} The checks below run live.</p>
 
         <section className="checks" aria-labelledby="checks-title">
           <h2 id="checks-title" aria-live="polite">
@@ -253,7 +241,7 @@ export function ReviewScreen({ sample, review, seen, dispatch, onExport }: Props
                               aria-invalid={state === "error"}
                               aria-describedby={state ? messagesId : undefined}
                               title={
-                                edited ? `Patram read: ${before?.[field] || "nothing"}` : undefined
+                                edited ? `Read as: ${before?.[field] || "nothing"}` : undefined
                               }
                               className={`${field} ${state ?? ""} ${edited ? "edited" : ""}`}
                               value={line[field]}
