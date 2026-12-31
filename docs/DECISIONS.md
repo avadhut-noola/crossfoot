@@ -54,7 +54,7 @@ Checks before switching:
 |---|---|
 | Patram loads and runs in a private Space | **Passed.** It loaded in under a minute after the build |
 | All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **Passed.** All 10 results are identical to Modal's, including the made-up values on the blurry invoice. Saved in `eval/runs/2027-01-01-zerogpu.json` |
-| Whose daily GPU time our API calls use | Calls without a token count as signed out, 2 minutes a day. Calls with a token get the 5 minutes of a free account. Still to confirm: that this is the token's account, not the Space owner's |
+| Whose daily GPU time our API calls use | Calls without a token count as signed out, 2 minutes a day. Calls with a token used the 5 minutes of the friend's account, which owned both the token and the Space. A token from another account is still to be tested |
 | Waiting time, and whether 8 uploads fit into a day | **Passed for GPU time.** 10 reads used 1.3 of the 5 minutes, and each took 8 to 15 seconds with the wait. Start from sleep is not measured |
 | What Hugging Face keeps after a read | **Not documented.** The privacy policy (28 March 2023) and the Spaces docs say nothing about request content or give a time limit. Our own code keeps a result in memory for 10 minutes. The upload notice must say this plainly |
 
