@@ -21,7 +21,7 @@ flowchart LR
 |---|---|---|
 | Image quality check | 1. Blurry photo | Planned, M4 |
 | GST checks | 1. Blurry photo | Built, M1 |
-| Person confirms key fields | 2. Partly hidden value | Planned, M3 |
+| Person confirms key fields | 2. Partly hidden value | Built, M3 |
 | Waiting state and fallback GPU | 3. No GPU free | Fallback built in M2; waiting state planned, M4 |
 | Varied samples and scoring | 4. Unfamiliar layouts | Scoring built in M2; varied samples planned, M6 |
 | Notice and data limits | 5. Results kept by the host | Planned, M4 |
@@ -37,7 +37,7 @@ flowchart LR
 - **Finding:** a smudge covers part of one invoice number. Patram returned the visible part, `NT/12`, as if it were the whole number.
 - **Why it matters:** `NT/12` is a valid invoice number format, so no rule can detect the mistake.
 - **Design response:** a person always confirms the invoice number, both GSTINs and the grand total before export, even when nothing is flagged.
-- **Remaining risk:** people can confirm without looking. The review screen should show the image beside the field.
+- **Remaining risk:** people can confirm without looking. The review screen shows the image beside the fields, and changing a confirmed value clears its confirmation.
 
 ## 3. A GPU is not always free
 - **Finding:** the first attempt waited over 7 minutes for an L4 and never started. With the A10 also allowed, the next runs started promptly, and the first read took 36 to 40 seconds.

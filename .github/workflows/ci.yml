@@ -13,7 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The site build joins this job in M3.
   web:
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +25,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Builds the site, then runs the sample journey in the runner's own Chrome.
+      - run: npm run e2e
 
   python:
     runs-on: ubuntu-latest

@@ -81,6 +81,10 @@ describe("totals", () => {
     const invoice = cleanInvoice({ cgst: 1100, sgst: 1100, grand_total: 13750 });
     expect(flags(invoice)).toEqual(["error tax_total cgst"]);
   });
+  it("points at CGST, not a printed zero IGST, when CGST is what was charged", () => {
+    const invoice = cleanInvoice({ cgst: 1100, sgst: 1100, igst: 0, grand_total: 13750 });
+    expect(flags(invoice)).toEqual(["error tax_total cgst"]);
+  });
   it("flags a wrong grand total", () => {
     expect(flags(cleanInvoice({ grand_total: 13639 }))).toEqual(["error grand_total grand_total"]);
   });
