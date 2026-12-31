@@ -21,7 +21,7 @@ To *crossfoot* is to check that the rows and columns of figures agree.
 
 ## Architecture
 
-[![Crossfoot architecture: a React site on AWS Amplify, an API on AWS Lambda with DynamoDB, Parameter Store and CloudWatch, and Patram 1.5 on a Modal GPU](docs/images/architecture.svg)](docs/images/architecture.svg)
+[![Crossfoot architecture: a React site on AWS Amplify, an API on AWS Lambda with DynamoDB, Parameter Store and CloudWatch, and Patram 1.5 on Hugging Face ZeroGPU](docs/images/architecture.svg)](docs/images/architecture.svg)
 
 The model reads, code checks and a person decides. Sample invoices are checked entirely in the browser and never reach the API.
 
@@ -29,9 +29,9 @@ The model reads, code checks and a person decides. Sample invoices are checked e
 |---|---|
 | The model never judges | The same invoice always gets the same GST findings, and every rule has tests |
 | One TypeScript rules package | The browser and the API run the same code, so they cannot disagree |
-| A GPU that turns off when idle | About $0.03 per upload instead of paying all day; the cost is a wait of about 40 seconds |
+| A GPU that turns off when idle | Free within a daily limit. A read took 17 seconds on the live site, and the first one after two quiet days waits longer |
 | Start a job, then ask for the result | A slow start or a queue for a GPU cannot time out the request |
-| One `/extract` interface | The model host can change without touching the rest of the app. A [move to ZeroGPU](docs/DECISIONS.md#planned-move-to-zerogpu) is planned |
+| One `/extract` interface | The model host can change without touching the rest of the app. It has: uploads [moved from Modal to ZeroGPU](docs/DECISIONS.md#move-to-zerogpu) with one setting |
 | Four required confirmations | Some misreads look valid, so no rule can catch them |
 
 More: [full design](docs/ARCHITECTURE.md) and [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md), the lessons behind these choices.

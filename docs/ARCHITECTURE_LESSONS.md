@@ -51,12 +51,13 @@ flowchart LR
 - **Remaining risk:** fictional samples are still cleaner than real paperwork. The project does not use real invoices, so it makes no claim about them.
 
 ## 5. The host keeps results after we are done
-- **Finding:** Modal's documentation says results of background calls stay available for up to 7 days.
+- **Finding:** Modal's documentation says results of background calls stay available for up to 7 days. Hugging Face, the host since 1 January 2027, does not document what it keeps.
 - **Why it matters:** "we do not store your invoice" is true of Crossfoot, but not of the whole system.
-- **Design response:** the upload notice states the 7 days, visitors confirm that the invoice is fictional, and invoice contents are never logged. Deleting results sooner is still untested.
+- **Design response:** the upload notice describes the host in use, including what is not known, visitors confirm that the invoice is fictional, and invoice contents are never logged. Deleting results sooner is still untested.
 - **Remaining risk:** a visitor can ignore the notice and upload a real invoice.
 
 ## 6. A budget cap may not be exact
+- **Update, 1 January 2027:** uploads now run on ZeroGPU, which stops at a free daily limit instead of billing. This applies to Modal, the backup.
 - **Finding:** the $25 Modal budget is set, but I have not tested whether a running job can go slightly past it.
 - **Why it matters:** the cap should be the last safeguard, not the only one.
 - **Design response:** keep expected spending far below it. Limits of 2 uploads per person and 8 per day work out at about $8 a month. Only one GPU runs at a time, each read has a time limit, the GPU turns off when idle, and uploads can be switched off.

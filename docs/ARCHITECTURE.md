@@ -23,7 +23,7 @@ flowchart TB
   A --> F{Uploads open and tries left}
   F -->|no| C[Message: when to retry, try a sample]
   C --> S
-  F -->|yes| P[Patram 1.5 on Modal, off when idle]
+  F -->|yes| P[Patram 1.5 on ZeroGPU, or Modal as the backup]
   P --> N[Normalise dates and numbers]
   N --> G1[GST checks in Lambda]
   G1 --> R[Review screen]
@@ -126,21 +126,24 @@ flowchart TB
   CI --> M[main branch]
   M -->|auto build| AM[AWS Amplify: website]
   M -->|SAM deploy| L[AWS Lambda: API]
-  M -->|manual workflow| MO[Modal: Patram on an L4 or A10 GPU]
-  HF[Hugging Face: Patram weights] -->|downloaded once| MO
+  M -->|files uploaded by hand| SP[Hugging Face Space: Patram on ZeroGPU]
+  M -.->|backup, by hand| MO[Modal: Patram on an L4 or A10 GPU]
+  HF[Hugging Face: Patram weights] -->|downloaded at start| SP
   AM --> L
   L -->|count tries| DB[DynamoDB: 24-hour counters]
-  L -->|keys kept server-side| MO
+  L -->|key kept server-side| SP
+  L -.->|backup| MO
 ```
 
 ## Settings
 
 | Setting | Values | Effect |
 |---|---|---|
-| `EXTRACTOR` | `saved`, `modal` | Local API only: a saved result, or the real reader. AWS always uses Modal |
+| `EXTRACTOR` | `zerogpu`, `modal`, `saved` | Who runs Patram. AWS uses `zerogpu`; `saved` is a free stand-in for the local API only |
+| `SPACE_URL` | An address | The Space to call, for `zerogpu` |
 | `UPLOADS_ENABLED` | `true`, `false` | Locks or opens uploads; samples always work |
 
-A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. Hugging Face ZeroGPU is the planned next host: see [the move](DECISIONS.md#planned-move-to-zerogpu).
+A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. Uploads moved from Modal to ZeroGPU this way on 1 January 2027: see [the move](DECISIONS.md#move-to-zerogpu).
 
 ## Upload limits
 
@@ -149,8 +152,9 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 | Layer | Limit | Purpose |
 |---|---|---|
 | Per person | 2 uploads in 24 hours | Fair use; can be bypassed, and people sharing an IP share it |
-| Whole site | 8 uploads a day, about $8 a month | Protects the monthly credit |
-| Modal budget | $25 a month | Final stop on spending |
+| Whole site | 8 uploads a day | Keeps well inside the free GPU time |
+| ZeroGPU | 5 minutes of GPU time a day | Hugging Face stops reads at the limit; nothing is billed |
+| Modal budget, if used | $25 a month | Final stop on spending |
 
 - An image rejected in the browser, or a failure on our side, does not use a person's try. Anything that starts the GPU counts towards the site limit.
 - Counters are kept in DynamoDB for 24 hours under salted hashes of the IP and browser ID. The two counts and the site count change together or not at all, so simultaneous uploads cannot pass a limit. No invoice data is stored there.
@@ -158,7 +162,7 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 ## Privacy
 - Visitors must confirm that an upload is a fictional or test invoice.
 - Crossfoot does not save invoices or corrections, and never logs invoice contents.
-- Modal keeps results of background calls for up to 7 days, according to its docs. The upload notice says so.
+- The reader keeps a result in memory for about 10 minutes. Hugging Face does not document whether it keeps anything itself. On Modal, results stay for up to 7 days, according to its docs. The upload notice describes whichever host is in use.
 
 ## Repo layout
 
