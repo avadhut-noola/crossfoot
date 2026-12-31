@@ -1,4 +1,9 @@
-# Deploying the API
+# Deploying
+
+## Website
+AWS Amplify builds and publishes the site whenever `main` changes, using `amplify.jsonc`. Other branches get a preview address, where uploads do not work because the API only accepts the websites in `AllowedOrigins`.
+
+## API
 
 `template.yaml` creates one Lambda function with a public address, one DynamoDB table for upload counts, a log group that keeps 7 days, and a role. Every name starts with `crossfoot-`.
 
@@ -16,4 +21,4 @@ sam deploy -t infra/template.yaml --stack-name crossfoot-api --resolve-s3 --capa
 ```
 
 ## Close uploads
-Add `--parameter-overrides UploadsEnabled=false` to the same command. The samples keep working.
+Add `--parameter-overrides UploadsEnabled=false` to the same command. SAM remembers parameter values, so set it back to `true` the same way. The samples keep working.

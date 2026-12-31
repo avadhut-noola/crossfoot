@@ -1,6 +1,6 @@
 # Crossfoot architecture
 
-Status: design agreed on 30 December 2026. Everything here is built except the public website on Amplify; until then the site runs locally. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
+Status: design agreed on 30 December 2026. Everything here is built and live at [crossfoot.amplify.app](https://crossfoot.amplify.app). Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Principles
 - The model only reads. Every check is deterministic code.

@@ -7,6 +7,7 @@ Agreed on 30 December 2026.
 | Name | Crossfoot | Accounting term for checking that rows and columns agree. Web search only; not a trademark or domain check | LineProof |
 | Frontend | React, Vite, TypeScript | Static files, cheap on Amplify, no server rendering needed | Next.js |
 | Backend | Hono (TypeScript) on AWS Lambda | Shares the checks package with the browser | FastAPI |
+| Website host | New AWS Amplify, Basic plan | $0, deploys when `main` changes, pauses at its limits instead of billing | Older Amplify Hosting, which charges per use |
 | GST checks | One TypeScript package, run in the browser and on Lambda | The browser must re-check every correction; a second Python copy could disagree | Python plus TypeScript |
 | Model host | Modal, L4 or A10 GPU, off when idle | $30 monthly credit, quick setup | Gradio on ZeroGPU |
 | Uploads | 2 per person and 8 in total per day | Keeps GPU use inside the credit | Samples only |
@@ -40,7 +41,7 @@ Checked 30 December 2026. Recheck before relying on these.
 `packages/gst-checks` fixes the first two. `eval/reference_flags.json` holds the Python results both versions are tested against.
 
 ## Milestones
-M0 to M4 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
+M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 
 | # | Milestone | Done when |
 |---|---|---|

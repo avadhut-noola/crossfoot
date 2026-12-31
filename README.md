@@ -2,7 +2,7 @@
 
 Reads an Indian GST invoice, checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
-> **Status:** early development. The site runs locally with 10 sample invoices and live uploads. The public launch comes next.
+**[Try it live: crossfoot.amplify.app](https://crossfoot.amplify.app)**. The 10 samples need no upload. Uploads are limited to 2 per person and 8 in total a day, and must be fictional or test invoices.
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
@@ -95,7 +95,7 @@ python -m pytest
 - [Architecture](docs/ARCHITECTURE.md)
 - [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md): architecture lessons from the project
 - [Decisions and milestones](docs/DECISIONS.md)
-- [Deploying the API](infra/README.md)
+- [Deploying](infra/README.md)
 - [Original handoff](docs/HANDOFF.md)
 
 ## Limits
