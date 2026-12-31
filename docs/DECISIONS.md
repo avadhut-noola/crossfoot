@@ -9,7 +9,7 @@ Agreed on 30 December 2026.
 | Backend | Hono (TypeScript) on AWS Lambda | Shares the checks package with the browser | FastAPI |
 | Website host | New AWS Amplify, Basic plan | $0, deploys when `main` changes, pauses at its limits instead of billing | Older Amplify Hosting, which charges per use |
 | GST checks | One TypeScript package, run in the browser and on Lambda | The browser must re-check every correction; a second Python copy could disagree | Python plus TypeScript |
-| Model host | Modal, L4 or A10 GPU, off when idle | $30 monthly credit, quick setup | Gradio on ZeroGPU |
+| Model host | Modal today, L4 or A10 GPU, off when idle. Hugging Face ZeroGPU planned | $30 monthly credit, quick setup | Gradio on ZeroGPU, once it is proven |
 | Uploads | 2 per person and 8 in total per day | Keeps GPU use inside the credit | Samples only |
 | Storage | None for invoices | Privacy and cost | - |
 | Pages | One page per invoice | Multi-page is untested | - |
@@ -21,11 +21,36 @@ Checked 30 December 2026. Recheck before relying on these.
 | Host | Finding |
 |---|---|
 | Modal | Scales to zero. L4 about $0.74 an hour plus CPU and memory. GPUs need a payment card |
-| ZeroGPU | Free hosting needs a verified account over 30 days old. Possible trial from 30 January 2027 |
+| ZeroGPU | Free hosting needs a verified account over 30 days old. Move planned from 30 January 2027, see below |
 | ECS with a GPU machine | AWS samples report about 7 to 20 minutes from idle. GPU quota defaults to 0 |
 | Google Colab | Terms bar web services and remote proxies |
 | Ollama | No Patram build found |
 | Static Space, Gradio-Lite | No server compute or secrets |
+
+### Planned move to ZeroGPU
+Decided on 1 January 2027. **Modal stays live until every check below passes.** ZeroGPU would make uploads free to run, with no payment card behind them.
+
+**When:** from 30 January 2027. The project owner's Hugging Face account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email. The Space will run on that account, not on a borrowed one, so its access, limits and tokens stay with the project.
+
+What Hugging Face documents (checked 1 January 2027):
+
+| Topic | Fact |
+|---|---|
+| Free account | Up to 2 ZeroGPU Spaces, 5 minutes of GPU time a day |
+| GPU | Half an RTX Pro 6000 with 48 GB. Patram used 17.6 GB on Modal |
+| Software | Gradio only, Python 3.12 or 3.10, PyTorch 2.8 or newer |
+| Time for one call | 60 seconds unless a longer time is set |
+
+Checks before switching:
+1. Patram loads and runs in a private Space. This has never been tried.
+2. All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices.
+3. It is clear whose daily GPU time is used when our API calls the Space. The documentation does not say.
+4. The waiting time from idle, and whether 8 uploads fit into a day's GPU time.
+5. What Hugging Face keeps after a read, so the upload notice stays true.
+
+Then add a `zerogpu` extractor beside the Modal one, keep the Space's token in Parameter Store, switch, and test live uploads. The previous setting brings Modal back if anything goes wrong.
+
+Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 
 ## Working rules
 - Protected `main`, short `feat/`, `fix/` and `docs/` branches, squash merge, one tag per milestone.

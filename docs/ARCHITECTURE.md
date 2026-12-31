@@ -140,7 +140,7 @@ flowchart TB
 | `EXTRACTOR` | `saved`, `modal` | Local API only: a saved result, or the real reader. AWS always uses Modal |
 | `UPLOADS_ENABLED` | `true`, `false` | Locks or opens uploads; samples always work |
 
-A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. ZeroGPU is an optional later trial.
+A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. Hugging Face ZeroGPU is the planned next host: see [the move](DECISIONS.md#planned-move-to-zerogpu).
 
 ## Upload limits
 
