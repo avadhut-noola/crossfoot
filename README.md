@@ -6,12 +6,18 @@ Reads an Indian GST invoice, checks it with plain code, lets a person correct it
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
+![Picking a sample invoice, correcting its wrong total, confirming four fields and exporting](docs/images/demo.gif)
+
 ## How it works
 1. Pick one of the sample invoices, or upload a photo or PDF of a test invoice.
 2. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads the fields. It only reads; it never judges.
 3. Code checks the GSTINs, line maths, tax type and totals.
 4. A person corrects flagged fields and confirms the key ones.
 5. Export JSON or Excel.
+
+| Findings beside the invoice | Blurry photos stopped before upload |
+|---|---|
+| ![Review screen flagging the wrong type of tax](docs/images/review.png) | ![Upload screen refusing a blurry photo](docs/images/upload.png) |
 
 ## Architecture
 
