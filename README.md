@@ -21,38 +21,9 @@ To *crossfoot* is to check that the rows and columns of figures agree.
 
 ## Architecture
 
-The model reads, code checks and a person decides.
+[![Crossfoot architecture: a React site on AWS Amplify, an API on AWS Lambda with DynamoDB, Parameter Store and CloudWatch, and Patram 1.5 on a Modal GPU](docs/images/architecture.svg)](docs/images/architecture.svg)
 
-```mermaid
-flowchart TB
-  V([Visitor])
-
-  subgraph B["Browser: React"]
-    Q["Image check<br/>blurry, dark or too small?"]
-    R["Review screen<br/>GST checks run on every edit"]
-    S["10 saved samples"]
-  end
-
-  subgraph A["AWS: Lambda and DynamoDB"]
-    L{"Upload limits<br/>2 per person, 8 per site a day"}
-    X["/extract API<br/>GST checks"]
-    D[("Counters only,<br/>no invoice data")]
-  end
-
-  subgraph M["Modal: GPU, off when idle"]
-    P["Patram 1.5<br/>no internet, no secrets"]
-  end
-
-  V -->|upload| Q
-  V -->|sample| S
-  S --> R
-  Q -->|clear image| L
-  L <--> D
-  L -->|try available| X
-  X <-->|image out, JSON back| P
-  X -->|fields and findings| R
-  R -->|four key fields confirmed| E([Excel or JSON])
-```
+The model reads, code checks and a person decides. Sample invoices are checked entirely in the browser and never reach the API.
 
 | Choice | Why |
 |---|---|
