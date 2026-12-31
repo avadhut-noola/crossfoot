@@ -1,3 +1,4 @@
+import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Doc } from "./doc.ts";
 import { Home } from "./Home.tsx";
@@ -5,6 +6,7 @@ import { ReviewScreen } from "./ReviewScreen.tsx";
 import { type Action, evaluate, type Review, reduceReview, startReview } from "./review.ts";
 import { samples } from "./samples.ts";
 import { UploadScreen } from "./UploadScreen.tsx";
+import { ButtonLink } from "./ui.tsx";
 import { useUpload } from "./useUpload.ts";
 
 const pageFromHash = () => location.hash.replace(/^#\/?/, "");
@@ -51,9 +53,9 @@ export function App() {
           <img src="/logo.svg" alt="" width="32" height="32" />
           Crossfoot
         </a>
-        <a className="button" href={state.phase === "ready" ? `#/${state.id}` : "#/upload"}>
+        <ButtonLink icon={Upload} href={state.phase === "ready" ? `#/${state.id}` : "#/upload"}>
           {uploadLink}
-        </a>
+        </ButtonLink>
       </header>
       <main>
         {doc ? (

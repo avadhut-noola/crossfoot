@@ -1,4 +1,15 @@
 import type { SeenInvoice } from "@crossfoot/gst-checks";
+import {
+  ArrowDown,
+  ArrowLeft,
+  FileBraces,
+  FileSpreadsheet,
+  Plus,
+  Trash2,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { type Dispatch, useRef, useState } from "react";
 import type { Doc } from "./doc.ts";
 import { canExport, downloadExcel, downloadJson } from "./export.ts";
@@ -14,7 +25,9 @@ import {
   LINE_LABELS,
   type LineField,
   type Review,
+  worst,
 } from "./review.ts";
+import { Button, ButtonLink, Checkbox, StatusText } from "./ui.tsx";
 
 const DETAILS: HeaderField[] = [
   "supplier_name",
@@ -39,11 +52,6 @@ const CHECKS: [label: string, codes: Issue["code"][]][] = [
 const isConfirmField = (field: HeaderField): field is ConfirmField =>
   (CONFIRM_FIELDS as readonly string[]).includes(field);
 
-const worst = (issues: Issue[]) =>
-  (["error", "warning", "unchecked"] as const).find((level) =>
-    issues.some(({ severity }) => severity === level),
-  );
-
 const inputId = (field: string) => `field-${field.replaceAll(".", "-")}`;
 
 function focusField(field: string) {
@@ -57,8 +65,8 @@ function Messages({ id, issues }: { id: string; issues: Issue[] }) {
   return (
     <ul className="messages" id={id}>
       {issues.map((issue) => (
-        <li key={issue.code} className={issue.severity}>
-          {issue.message}
+        <li key={issue.code}>
+          <StatusText status={issue.severity}>{issue.message}</StatusText>
         </li>
       ))}
     </ul>
@@ -98,7 +106,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
     const issues = issuesFor(field);
     const changed = values.header[field] !== original.header[field];
     return (
-      <div className={`field ${worst(issues) ?? ""}`} key={field}>
+      <div className="field" key={field}>
         <label htmlFor={id}>{LABELS[field]}</label>
         <input
           id={id}
@@ -106,7 +114,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
           placeholder="Not read"
           autoComplete="off"
           spellCheck={false}
-          className={TOTALS.includes(field) ? "number" : ""}
+          className={`input ${worst(issues) ?? ""} ${TOTALS.includes(field) ? "number" : ""}`}
           aria-invalid={worst(issues) === "error"}
           aria-describedby={issues.length ? `${id}-messages` : undefined}
           onChange={(event) => dispatch({ type: "header", field, value: event.target.value })}
@@ -115,26 +123,24 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
         {changed && (
           <p className="changed">
             Read as: {original.header[field] || "nothing"}
-            <button
-              type="button"
-              className="link"
+            <Button
+              look="quiet"
+              icon={Undo2}
               onClick={() => dispatch({ type: "header", field, value: original.header[field] })}
             >
               Undo
-            </button>
+            </Button>
           </p>
         )}
         {isConfirmField(field) && (
-          <label className="confirm">
-            <input
-              type="checkbox"
-              checked={confirmed.includes(field)}
-              onChange={(event) => dispatch({ type: "confirm", field, on: event.target.checked })}
-            />
+          <Checkbox
+            checked={confirmed.includes(field)}
+            onChange={(event) => dispatch({ type: "confirm", field, on: event.target.checked })}
+          >
             {values.header[field].trim()
               ? `${LABELS[field]} matches the invoice`
               : `${LABELS[field]} is missing or unreadable on the invoice`}
-          </label>
+          </Checkbox>
         )}
       </div>
     );
@@ -144,10 +150,12 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
     <div className="review">
       <div className="paper">
         <div className="paper-bar">
-          <a href="#/">All samples</a>
-          <button type="button" aria-pressed={zoomed} onClick={() => setZoomed(!zoomed)}>
+          <ButtonLink look="quiet" icon={ArrowLeft} href="#/">
+            All samples
+          </ButtonLink>
+          <Button icon={zoomed ? ZoomOut : ZoomIn} onClick={() => setZoomed(!zoomed)}>
             {zoomed ? "Fit to width" : "Zoom in"}
-          </button>
+          </Button>
         </div>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: lets keyboard users scroll the image */}
         <section className="paper-scroll" tabIndex={0} aria-label="Invoice image">
@@ -171,8 +179,8 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
               {flagged.map((issue) => (
                 <li key={`${issue.field}-${issue.code}`} className={issue.severity}>
                   <button type="button" onClick={() => focusField(issue.field)}>
-                    <strong>{fieldLabel(issue.field)}</strong>
-                    <span>{issue.message}</span>
+                    <StatusText status={issue.severity}>{fieldLabel(issue.field)}</StatusText>
+                    <span className="detail">{issue.message}</span>
                   </button>
                 </li>
               ))}
@@ -190,8 +198,8 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                 unchecked: "Not checked",
               };
               return (
-                <li key={label} className={status}>
-                  <span className="mark">{words[status]}</span>
+                <li key={label}>
+                  <StatusText status={status}>{words[status]}</StatusText>
                   {label}
                 </li>
               );
@@ -243,7 +251,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                               title={
                                 edited ? `Read as: ${before?.[field] || "nothing"}` : undefined
                               }
-                              className={`${field} ${state ?? ""} ${edited ? "edited" : ""}`}
+                              className={`input ${field} ${state ?? ""} ${edited ? "edited" : ""}`}
                               value={line[field]}
                               placeholder="Not read"
                               autoComplete="off"
@@ -260,14 +268,12 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                         );
                       })}
                       <td>
-                        <button
-                          type="button"
-                          className="remove"
+                        <Button
+                          look="quiet"
+                          icon={Trash2}
                           aria-label={`Remove line ${i + 1}`}
                           onClick={() => dispatch({ type: "remove-line", id: line.id })}
-                        >
-                          ×
-                        </button>
+                        />
                       </td>
                     </tr>
                     {issues.length > 0 && (
@@ -283,13 +289,13 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
             </table>
           </div>
           <Messages id="lines-messages" issues={issuesFor("line_items")} />
-          <button
-            type="button"
+          <Button
+            icon={Plus}
             id={inputId("line_items")}
             onClick={() => dispatch({ type: "add-line" })}
           >
             Add a line
-          </button>
+          </Button>
         </section>
 
         <section aria-labelledby="totals-title">
@@ -298,9 +304,9 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
         </section>
         {review.values !== original && (
           <p className="restart">
-            <button type="button" onClick={() => dispatch({ type: "reset" })}>
+            <Button icon={Undo2} onClick={() => dispatch({ type: "reset" })}>
               Undo all my changes
-            </button>
+            </Button>
           </p>
         )}
       </div>
@@ -317,9 +323,9 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
         </p>
         <div>
           {!ready && (
-            <button
-              type="button"
-              className="link"
+            <Button
+              look="quiet"
+              icon={ArrowDown}
               onClick={() => {
                 // Steps on from the last field visited, so repeated clicks reach each one in turn.
                 for (let step = 1; step <= CONFIRM_FIELDS.length; step++) {
@@ -334,20 +340,20 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
               }}
             >
               Next to confirm
-            </button>
+            </Button>
           )}
-          <button type="button" disabled={!ready} onClick={() => runExport(downloadJson)}>
+          <Button icon={FileBraces} disabled={!ready} onClick={() => runExport(downloadJson)}>
             JSON
-          </button>
-          <button
-            type="button"
-            className="primary"
+          </Button>
+          <Button
+            look="primary"
+            icon={FileSpreadsheet}
             disabled={!ready}
             aria-describedby="export-status"
             onClick={() => runExport(downloadExcel)}
           >
             Export to Excel
-          </button>
+          </Button>
         </div>
       </section>
     </div>

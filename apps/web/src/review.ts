@@ -189,3 +189,9 @@ export function fieldLabel(field: string): string {
   if (index === undefined || key === undefined) return "Line items";
   return `Line ${Number(index) + 1}, ${LINE_LABELS[key as LineField].replace(/^[A-Z][a-z]/, (s) => s.toLowerCase())}`;
 }
+
+/** The most serious severity present, if any. */
+export const worst = (issues: Issue[]) =>
+  (["error", "warning", "unchecked"] as const).find((level) =>
+    issues.some(({ severity }) => severity === level),
+  );

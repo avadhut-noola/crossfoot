@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getStatus, type Status } from "./api.ts";
 import { type FileError, type PreparedImage, prepareImage, UnusableFile } from "./image.ts";
 import type { ImageProblem } from "./quality.ts";
+import { Button, ButtonLink, Checkbox, Panel, StatusText } from "./ui.tsx";
 import type { UploadState } from "./useUpload.ts";
 
 const FILE_PROBLEMS: Record<ImageProblem | FileError, string> = {
@@ -32,7 +33,7 @@ function limitText(reason: string | null, retryAt: number | null) {
     : `You have used your 2 uploads.${when}`;
 }
 
-const Samples = () => <a href="#/">Try a sample invoice</a>;
+const Samples = () => <ButtonLink href="#/">Try a sample invoice</ButtonLink>;
 
 function Reading({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now);
@@ -42,8 +43,7 @@ function Reading({ since }: { since: number }) {
   }, []);
   const seconds = Math.max(0, Math.floor((now - since) / 1000));
   return (
-    <section className="panel">
-      <h1>Reading your invoice</h1>
+    <Panel title="Reading your invoice">
       <p role="status">
         {seconds < 60
           ? "Starting the reader. This usually takes about a minute."
@@ -54,7 +54,7 @@ function Reading({ since }: { since: number }) {
       </p>
       <p>Keep this tab open. You can look at the samples while you wait.</p>
       <Samples />
-    </section>
+    </Panel>
   );
 }
 
@@ -100,23 +100,21 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
 
   if (state.phase === "ready") {
     return (
-      <section className="panel">
-        <h1>Your invoice is ready</h1>
-        <p>
-          <a href={`#/${state.id}`}>Review your invoice</a>
-        </p>
-        <button type="button" onClick={reset}>
-          Upload another
-        </button>
-      </section>
+      <Panel title="Your invoice is ready">
+        <div className="actions">
+          <ButtonLink look="primary" href={`#/${state.id}`}>
+            Review your invoice
+          </ButtonLink>
+          <Button onClick={reset}>Upload another</Button>
+        </div>
+      </Panel>
     );
   }
 
   if (state.phase === "failed") {
     const limited = state.code === "person_limit" || state.code === "site_limit";
     return (
-      <section className="panel">
-        <h1>{limited ? "Upload limit reached" : "That didn't work"}</h1>
+      <Panel title={limited ? "Upload limit reached" : "That didn't work"}>
         <p role="alert">
           {limited
             ? limitText(state.code, state.retryAt)
@@ -124,25 +122,22 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
         </p>
         <div className="actions">
           {!limited && (
-            <button type="button" className="primary" onClick={reset}>
+            <Button look="primary" onClick={reset}>
               Try again
-            </button>
+            </Button>
           )}
-          <button type="button" onClick={() => fillInByHand(state.image)}>
-            Fill it in by hand
-          </button>
+          <Button onClick={() => fillInByHand(state.image)}>Fill it in by hand</Button>
           <Samples />
         </div>
-      </section>
+      </Panel>
     );
   }
 
   if (status === "loading") {
     return (
-      <section className="panel">
-        <h1>Upload an invoice</h1>
+      <Panel title="Upload an invoice">
         <p role="status">Checking whether uploads are open.</p>
-      </section>
+      </Panel>
     );
   }
 
@@ -154,20 +149,20 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
         : status.reason && limitText(status.reason, status.retry_at);
   if (status === "offline" || blocked) {
     return (
-      <section className="panel">
-        <h1>
-          {status !== "offline" && status.reason ? "Upload limit reached" : "Uploads are closed"}
-        </h1>
+      <Panel
+        title={
+          status !== "offline" && status.reason ? "Upload limit reached" : "Uploads are closed"
+        }
+      >
         <p>{blocked}</p>
         <Samples />
-      </section>
+      </Panel>
     );
   }
 
   const problem = fileProblem ?? image?.problem;
   return (
-    <section className="panel">
-      <h1>Upload an invoice</h1>
+    <Panel title="Upload an invoice">
       <p>
         <strong>{status.left} of 2 tries left.</strong> Tries come back after 24 hours.
       </p>
@@ -182,9 +177,9 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
       </label>
       {preparing && <p role="status">Checking the image.</p>}
       {problem && (
-        <p role="alert" className="problem">
-          {FILE_PROBLEMS[problem]}
-        </p>
+        <div role="alert" className="problem">
+          <StatusText status="error">{FILE_PROBLEMS[problem]}</StatusText>
+        </div>
       )}
       {image && (
         <>
@@ -198,22 +193,16 @@ export function UploadScreen({ state, send, fillInByHand, reset }: Props) {
         The image is sent to Patram, which runs on Modal, a cloud computing service. Crossfoot does
         not keep it, but Modal may keep the result for up to 7 days.
       </p>
-      <label className="confirm">
-        <input
-          type="checkbox"
-          checked={accepted}
-          onChange={(event) => setAccepted(event.target.checked)}
-        />
+      <Checkbox checked={accepted} onChange={(event) => setAccepted(event.target.checked)}>
         This is a fictional or test invoice
-      </label>
-      <button
-        type="button"
-        className="primary"
+      </Checkbox>
+      <Button
+        look="primary"
         disabled={!image || Boolean(problem) || !accepted}
         onClick={() => image && send(image)}
       >
         Read this invoice
-      </button>
-    </section>
+      </Button>
+    </Panel>
   );
 }

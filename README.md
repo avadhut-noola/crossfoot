@@ -66,6 +66,7 @@ python -m pytest
 - [Architecture](docs/ARCHITECTURE.md)
 - [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md): architecture lessons from the project
 - [Decisions and milestones](docs/DECISIONS.md)
+- [Design system](docs/DESIGN.md)
 - [Deploying](infra/README.md)
 - [Original handoff](docs/HANDOFF.md)
 

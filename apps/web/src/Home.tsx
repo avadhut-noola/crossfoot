@@ -1,9 +1,11 @@
-import { evaluate, startReview } from "./review.ts";
+import { evaluate, startReview, worst } from "./review.ts";
 import { samples } from "./samples.ts";
+import { StatusText } from "./ui.tsx";
 
 const results = samples.map((sample) => {
   const { issues } = evaluate(startReview(sample.raw).values);
-  return { sample, count: issues.filter(({ severity }) => severity !== "unchecked").length };
+  const flagged = issues.filter(({ severity }) => severity !== "unchecked");
+  return { sample, count: flagged.length, status: worst(flagged) ?? ("pass" as const) };
 });
 
 export function Home() {
@@ -16,14 +18,14 @@ export function Home() {
       </p>
       <h2>Pick a sample invoice</h2>
       <ul className="samples">
-        {results.map(({ sample, count }) => (
+        {results.map(({ sample, count, status }) => (
           <li key={sample.id}>
             <a href={`#/${sample.id}`}>
               <img src={sample.image} alt="" loading="lazy" />
               <strong>{sample.title}</strong>
-              <span className={count ? "flagged" : "clear"}>
+              <StatusText status={status}>
                 {count ? `${count} flagged` : "Nothing flagged"}
-              </span>
+              </StatusText>
             </a>
           </li>
         ))}
