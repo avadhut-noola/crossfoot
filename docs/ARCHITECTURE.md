@@ -10,6 +10,10 @@ Status: design agreed on 30 December 2026. Everything here is built and live at 
 - The 10 saved samples work without the API or a GPU.
 
 ## System overview
+![Services used by Crossfoot](images/architecture.svg)
+
+The same system as a flow of steps:
+
 ```mermaid
 flowchart TB
   V[Visitor] --> W[React site on Amplify]
