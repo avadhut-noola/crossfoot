@@ -54,13 +54,13 @@ Checks before switching:
 |---|---|
 | Patram loads and runs in a private Space | **Passed.** It loaded in under a minute after the build |
 | All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **Passed.** All 10 results are identical to Modal's, including the made-up values on the blurry invoice. Saved in `eval/runs/2027-01-01-zerogpu.json` |
-| Whose daily GPU time our API calls use | Calls without a token count as signed out, 2 minutes a day. Calls with a token used the 5 minutes of the friend's account, which owned both the token and the Space. A token from another account is still to be tested |
-| Waiting time, and whether 8 uploads fit into a day | **Passed for GPU time.** 10 reads used 1.3 of the 5 minutes, and each took 8 to 15 seconds with the wait. Start from sleep is not measured |
-| What Hugging Face keeps after a read | **Not documented.** The privacy policy (28 March 2023) and the Spaces docs say nothing about request content or give a time limit. Our own code keeps a result in memory for 10 minutes. The upload notice must say this plainly |
+| Whose daily GPU time our API calls use | **Passed.** The token's account pays, not the Space owner's: 2 reads took the project owner's account from 0 to 0.3 of 5 minutes. Calls without a token count as signed out, 2 minutes a day |
+| Waiting time, and whether 8 uploads fit into a day | **Passed for GPU time.** 10 reads used 1.3 of the 5 minutes, and each took 8 to 15 seconds with the wait. The Space sleeps after 48 hours without use. A rebuild and start took 54 seconds; waking from sleep has not been tried |
+| What Hugging Face keeps after a read | **Not documented.** The privacy policy (28 March 2023) and the Spaces docs say nothing about request content or give a time limit. Our own code keeps a result in memory for 10 minutes. The upload notice says so, and takes the host's name from the API, so it follows a switch by itself |
 
 The Space is public, so that the API can use the project owner's token. Strangers can call it, but calls without our token do not use our GPU time.
 
-Then switch the API, change the upload notice and test live uploads. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
+Then publish the site, so the notice is ready, switch the API and test a live upload. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
 Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 
