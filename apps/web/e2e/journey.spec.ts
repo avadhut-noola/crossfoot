@@ -16,7 +16,7 @@ test("pick a sample, fix it, confirm and export", async ({ page }) => {
   await expect(total).toBeFocused();
   await total.fill("19,647.00");
   await expect(page.getByRole("heading", { name: "Nothing flagged" })).toBeVisible();
-  await expect(page.getByText("Patram read: 20,547.00")).toBeVisible();
+  await expect(page.getByText("Read as: 20,547.00")).toBeVisible();
 
   const excel = page.getByRole("button", { name: "Export to Excel" });
   await expect(excel).toBeDisabled();
@@ -49,14 +49,6 @@ test("the next button steps through the fields still to confirm", async ({ page 
     await next.click();
     await expect(page.getByRole("textbox", { name })).toBeFocused();
   }
-});
-
-test("the upload button explains that uploads are not open", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Upload an invoice" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Uploads are not open yet");
-  await page.getByRole("button", { name: "Back to the samples" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
 });
 
 test("fits a phone without sideways scrolling", async ({ page }) => {

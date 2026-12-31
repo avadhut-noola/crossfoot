@@ -25,6 +25,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build --workspace=@crossfoot/api
       # Builds the site, then runs the sample journey in the runner's own Chrome.
       - run: npm run e2e
 

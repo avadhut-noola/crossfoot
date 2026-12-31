@@ -34,9 +34,21 @@ Run on 31 December 2026 with 10 fictional invoices. Model revision `02bef1f`. Ra
 - **GPU queue:** the first attempt waited over 7 minutes for an L4 and never started. Waiting was not billed. The app now accepts an L4 or an A10, but a queue can still happen.
 - **Site limit:** 8 uploads a day stays well inside the $25 budget.
 
+## Live uploads through AWS
+Tested on 31 December 2026 with two fictional samples, sent through the deployed API to Patram on Modal.
+
+| Upload | GPU at the start | Time to result | Result |
+|---|---|---|---|
+| `05_wrong_total`, PNG | Off | 38 s | Planted wrong total flagged |
+| `06_wrong_tax_type`, as a PDF through the website | Still on | 15 s | One finding, as expected |
+
+- A third upload was refused with the time to come back.
+- The table held only counts, times, job ids and hashes. The API's logs held no invoice contents.
+- Waiting for a busy GPU was not seen in this test.
+
 ## Still open
 - Whether a running job can go past the Modal budget. This was not tested.
-- Modal's docs say results of background calls stay available for up to 7 days. The upload notice must say so, unless M4 finds a way to delete them sooner.
+- Modal's docs say results of background calls stay available for up to 7 days. The upload notice must say so. Deleting them sooner was not tested.
 - Model code runs with no network and no secrets. Review it again before changing the pinned revision.
 
 ## Run it again

@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "workspaces": [
     "packages/*",
@@ -17,6 +17,7 @@
     "build": "npm run build --workspaces --if-present",
     "e2e": "npm run e2e --workspace=@crossfoot/web",
     "dev": "npm run dev --workspace=@crossfoot/web",
+    "dev:api": "npm run dev --workspace=@crossfoot/api",
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
