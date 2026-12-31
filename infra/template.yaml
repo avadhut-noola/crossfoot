@@ -10,7 +10,7 @@ Parameters:
     Description: Set to false to close uploads. The samples keep working.
   AllowedOrigins:
     Type: String
-    Default: http://localhost:5173,http://localhost:4173
+    Default: https://crossfoot.amplify.app,http://localhost:5173,http://localhost:4173
     Description: Websites whose pages may call the API, separated by commas.
 
 Resources:
