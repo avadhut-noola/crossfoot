@@ -1,0 +1,10 @@
+{
+  // AWS Amplify builds the website from main with these commands.
+  // The API address is public: every visitor's browser uses it. Secrets never go here.
+  "name": "crossfoot",
+  "deploy": {
+    "install": "npm ci",
+    "build": "VITE_API_URL=https://wjxubjubg6h34vfzamxtjvbkb40romxh.lambda-url.ap-south-1.on.aws npm run build --workspace=@crossfoot/web",
+    "output_directory": "apps/web/dist"
+  }
+}

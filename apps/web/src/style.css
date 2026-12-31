@@ -292,7 +292,6 @@ input:not([type="checkbox"]) {
 }
 input::placeholder {
   color: #5f7268;
-  font-style: italic;
 }
 .field.error > input:not([type="checkbox"]),
 td input.error {
