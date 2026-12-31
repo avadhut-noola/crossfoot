@@ -245,8 +245,9 @@ input::file-selector-button:hover {
   justify-content: space-between;
   margin-bottom: var(--space-2);
 }
-/* Lines the words up with the invoice below. */
-.paper-bar .quiet {
+/* Lines the words up with what is below. */
+.paper-bar .quiet,
+.spot > .quiet {
   margin-left: calc(-1 * var(--space-2));
 }
 .paper-scroll {
@@ -255,13 +256,32 @@ input::file-selector-button:hover {
   border-radius: var(--radius);
   background: var(--surface);
 }
-.paper img {
+.sheet {
+  position: relative;
+}
+.sheet.zoomed {
+  width: 200%;
+}
+.sheet img {
   display: block;
   width: 100%;
 }
-.paper img.zoomed {
-  width: 200%;
-  max-width: none;
+.sheet svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.marker {
+  fill: var(--changed);
+  fill-opacity: 0.12;
+  stroke: var(--changed);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+/* Phones only: the invoice has scrolled away, so its value comes to the field. */
+.close-up {
+  display: none;
 }
 .work > section {
   margin-top: var(--space-5);
@@ -314,6 +334,20 @@ input::file-selector-button:hover {
 }
 .ticks .status {
   font-weight: 600;
+}
+
+.sums {
+  margin-bottom: var(--space-5);
+  font-variant-numeric: tabular-nums;
+}
+.sums li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.sums li:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .fields {
@@ -476,6 +510,129 @@ td .input {
   }
 }
 
+.work > .finish {
+  border: 2px solid var(--brand);
+  overflow-wrap: anywhere;
+}
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-weight: 600;
+}
+progress {
+  width: 200px;
+  accent-color: var(--brand);
+}
+.home .progress {
+  margin-bottom: var(--space-4);
+}
+.fictional {
+  margin-top: var(--space-6);
+}
+
+.spot {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--page-edge) 0;
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+.slip {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.printed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+.printed:hover:not([aria-disabled="true"]) {
+  border-color: var(--brand);
+  background: var(--brand-wash);
+}
+.printed[aria-disabled="true"] {
+  cursor: default;
+}
+.printed.fine {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+.printed.answer {
+  border-color: var(--error);
+  background: var(--error-wash);
+}
+.slip-head,
+.slip-totals {
+  display: grid;
+}
+.slip-head > strong,
+.slip-line > strong,
+.slip-titles span {
+  /* Matches a value's padding and border. */
+  padding-inline: calc(var(--space-2) + 2px);
+}
+.slip-head > strong {
+  font-size: var(--text-lg);
+}
+.slip-line {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 0.8fr 1.6fr;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.slip-line > strong {
+  grid-column: 1 / -1;
+}
+.slip-line > :last-child {
+  justify-content: flex-end;
+  text-align: end;
+}
+.slip-titles {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.slip-totals {
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--ink);
+}
+.slip-totals > :last-child {
+  font-weight: 700;
+}
+.verdict {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  background: var(--page);
+}
+.verdict [role="status"] {
+  flex: 1 1 240px;
+}
+
 .export {
   position: sticky;
   bottom: 0;
@@ -553,6 +710,22 @@ td .input {
   }
   .work > section {
     padding: var(--space-4);
+  }
+  .close-up {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--page-edge);
+    border-bottom: 2px solid var(--changed);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .close-up svg {
+    width: 100%;
+    height: 48px;
   }
 }
 @media (max-width: 480px) {

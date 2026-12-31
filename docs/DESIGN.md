@@ -41,6 +41,10 @@ Lucide only, 20 px, always next to words. The one exception is the bin beside a 
 ## Behaviour
 - Never grey out the main action of a review. Let people press it, then show what is missing and take them there.
 - Offer undo instead of asking "are you sure?". Leaving the page with unsaved work is the one exception, because it cannot be undone.
+- Show the sum, not only the verdict, and update it as people type.
+- When a field has the focus, show where its value is printed. On a phone, bring that part of the invoice to the top of the screen.
+- End a task with what was done and one next step.
+- No timers, streaks or celebrations. Movement is limited to scrolling, and stops when the device asks for less motion.
 - Tables too narrow for their columns become small labelled forms. Nothing scrolls sideways.
 
 ## Words

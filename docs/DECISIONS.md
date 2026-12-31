@@ -56,7 +56,7 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
 
 ### M6: better experience
-Planned on 1 January 2027. It replaces the accuracy test. Steps 1 and 2 are done. The design rules are in [DESIGN.md](DESIGN.md).
+Planned on 1 January 2027. It replaces the accuracy test. Steps 1 to 3 are done. The design rules are in [DESIGN.md](DESIGN.md).
 
 | Step | What changes | Done when |
 |---|---|---|
@@ -65,6 +65,11 @@ Planned on 1 January 2027. It replaces the accuracy test. Steps 1 and 2 are done
 | 3. Interactive parts | The sums are shown and update as you type, selecting a finding shows its place on a sample invoice, an optional "spot the mistake" round, progress across the samples, and a clear finish after export | Each works by keyboard and with reduced motion |
 | 4. Clean-up | Generic design, padded wording, unused code and repeated documentation removed; the 2.1 MB scan and 0.8 MB photo made smaller | Impeccable's scan has no unexplained findings, and every sample picture loads quickly on a phone connection |
 | 5. Checks | Accessibility tests in CI, then a keyboard, zoom and phone check of every screen | No serious accessibility problems, and the live site is retested |
+
+Three choices made in step 3:
+- **Places are known for the samples only.** Patram does not say where it read a value, so an uploaded invoice shows no box instead of a guessed one.
+- **"Spot the mistake" makes a new invoice each time.** The checks in `packages/gst-checks` decide and explain what is wrong, so the round cannot teach a different rule.
+- **Progress lasts as long as the tab,** like everything else a visitor enters.
 
 People should come back because the app is useful and satisfying. There are no streaks, fake urgency or nagging.
 

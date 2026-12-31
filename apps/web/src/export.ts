@@ -93,13 +93,18 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Both return the name of the file they saved. */
 export function downloadJson(review: Review, result: Result, readBy: Source) {
   const text = JSON.stringify(toJson(review, result, readBy, new Date()), null, 2);
-  download(new Blob([text], { type: "application/json" }), fileName(result, "json"));
+  const name = fileName(result, "json");
+  download(new Blob([text], { type: "application/json" }), name);
+  return name;
 }
 
 export async function downloadExcel(review: Review, result: Result, readBy: Source) {
   const { default: writeExcelFile } = await import("write-excel-file/browser");
   const blob = await writeExcelFile(toSheets(review, result, readBy)).toBlob();
-  download(blob, fileName(result, "xlsx"));
+  const name = fileName(result, "xlsx");
+  download(blob, name);
+  return name;
 }

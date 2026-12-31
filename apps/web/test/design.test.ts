@@ -36,9 +36,9 @@ test("every design value used exists, and every one defined is used", () => {
 });
 
 test("screens use the shared buttons", () => {
-  // The finding button is a whole card, so it is the one exception.
-  const own = ["App", "Home", "ReviewScreen", "UploadScreen"].flatMap(
+  // Two are not shaped like buttons: a whole finding card, and a value printed on an invoice.
+  const own = ["App", "Home", "ReviewScreen", "UploadScreen", "Paper", "SpotScreen"].flatMap(
     (name) => read(`${name}.tsx`).match(/<button\b/g) ?? [],
   );
-  expect(own).toHaveLength(1);
+  expect(own).toHaveLength(2);
 });

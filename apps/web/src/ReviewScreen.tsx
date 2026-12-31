@@ -1,17 +1,9 @@
-import type { SeenInvoice } from "@crossfoot/gst-checks";
-import {
-  ArrowLeft,
-  FileBraces,
-  FileSpreadsheet,
-  Plus,
-  Trash2,
-  Undo2,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
-import { type Dispatch, useState } from "react";
+import { formatRupees, type SeenInvoice, type Working, workings } from "@crossfoot/gst-checks";
+import { ArrowRight, FileBraces, FileSpreadsheet, Plus, Trash2, Undo2 } from "lucide-react";
+import { type Dispatch, useEffect, useRef, useState } from "react";
 import type { Doc } from "./doc.ts";
 import { canExport, downloadExcel, downloadJson } from "./export.ts";
+import { Paper } from "./Paper.tsx";
 import {
   type Action,
   CONFIRM_FIELDS,
@@ -24,11 +16,12 @@ import {
   LABELS,
   LINE_LABELS,
   type LineField,
+  type Result,
   type Review,
   type Values,
   worst,
 } from "./review.ts";
-import { Button, ButtonLink, Checkbox, StatusText } from "./ui.tsx";
+import { Button, ButtonLink, Checkbox, SampleProgress, StatusText } from "./ui.tsx";
 
 const DETAILS: HeaderField[] = [
   "supplier_name",
@@ -80,16 +73,65 @@ function Messages({ id, issues }: { id: string; issues: Issue[] }) {
   );
 }
 
+const SUMS: Record<Working["code"], string> = {
+  taxable_total: "Line items",
+  tax_total: "Tax",
+  grand_total: "Grand total",
+};
+
+/** The sums behind the totals, worked out again on every change. */
+function Sums({ result }: { result: Result }) {
+  return (
+    <ul className="sums" aria-label="How the totals add up">
+      {workings(result.invoice).map(({ code, terms, expected, printed }) => {
+        const status = worst(result.issues.filter((issue) => issue.code === code)) ?? "pass";
+        const gap = (printed ?? 0) - (expected ?? 0);
+        return (
+          <li key={code}>
+            <strong>{SUMS[code]}</strong>
+            <span>
+              {terms} = <b>{expected === null ? "?" : formatRupees(expected)}</b>
+            </span>
+            <StatusText status={status}>
+              {status === "pass"
+                ? "Matches"
+                : status === "error"
+                  ? `${formatRupees(printed ?? 0)} is ${formatRupees(Math.abs(gap))} too ${gap > 0 ? "much" : "little"}`
+                  : "A value is missing"}
+            </StatusText>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** What is left to do after this invoice. Only samples have it. */
+export interface Progress {
+  finished: number;
+  total: number;
+  next: Doc | undefined;
+}
+
 interface Props {
   doc: Doc;
   review: Review;
   seen: SeenInvoice[];
   dispatch: Dispatch<Action>;
   onExport: (values: Values) => void;
+  progress: Progress | null;
 }
 
-export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
-  const [zoomed, setZoomed] = useState(false);
+export function ReviewScreen({ doc, review, seen, dispatch, onExport, progress }: Props) {
+  /** The value being worked on, to show it on the invoice. */
+  const [place, setPlace] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ file: string; values: Values } | null>(null);
+  const finish = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!saved) return;
+    finish.current?.scrollIntoView({ block: "center" });
+    finish.current?.focus({ preventScroll: true });
+  }, [saved]);
   const [justRemoved, setJustRemoved] = useState(false);
   const [exportError, setExportError] = useState(false);
   /** Set once a person tries to export too early, to show what is missing. */
@@ -100,6 +142,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
   const result = evaluate(values, seen);
   const flagged = result.issues.filter(({ severity }) => severity !== "unchecked");
   const ready = canExport(review);
+  const changed = changes(review).length;
   const issuesFor = (field: string) => result.issues.filter((issue) => issue.field === field);
 
   const runExport = async (save: typeof downloadExcel | typeof downloadJson) => {
@@ -110,7 +153,8 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
       return;
     }
     try {
-      await save(review, result, doc.source);
+      const file = await save(review, result, doc.source);
+      setSaved({ file, values });
       setExportError(false);
       onExport(values);
     } catch {
@@ -121,12 +165,13 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
   const headerField = (field: HeaderField) => {
     const id = inputId(field);
     const issues = issuesFor(field);
-    const changed = values.header[field] !== original.header[field];
+    const edited = values.header[field] !== original.header[field];
     return (
       <div className="field" key={field}>
         <label htmlFor={id}>{LABELS[field]}</label>
         <input
           id={id}
+          data-place={field}
           value={values.header[field]}
           placeholder="Not read"
           autoComplete="off"
@@ -138,7 +183,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
           onChange={(event) => dispatch({ type: "header", field, value: event.target.value })}
         />
         <Messages id={`${id}-messages`} issues={issues} />
-        {changed && (
+        {edited && (
           <p className="changed">
             Read as: {original.header[field] || "nothing"}
             <Button
@@ -153,6 +198,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
         {isConfirmField(field) && (
           <Checkbox
             id={confirmId(field)}
+            data-place={field}
             aria-describedby={asked && !confirmed.includes(field) ? `${id}-hint` : undefined}
             checked={confirmed.includes(field)}
             onChange={(event) => dispatch({ type: "confirm", field, on: event.target.checked })}
@@ -175,22 +221,14 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
 
   return (
     <div className="review">
-      <div className="paper">
-        <div className="paper-bar">
-          <ButtonLink look="quiet" icon={ArrowLeft} href="#/">
-            All samples
-          </ButtonLink>
-          <Button icon={zoomed ? ZoomOut : ZoomIn} onClick={() => setZoomed(!zoomed)}>
-            {zoomed ? "Fit to width" : "Zoom in"}
-          </Button>
-        </div>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: lets keyboard users scroll the image */}
-        <section className="paper-scroll" tabIndex={0} aria-label="Invoice image">
-          <img src={doc.image} alt={`Invoice: ${doc.title}`} className={zoomed ? "zoomed" : ""} />
-        </section>
-      </div>
+      <Paper doc={doc} field={place} />
 
-      <div className="work">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: only notices which field has the focus */}
+      <div
+        className="work"
+        onFocus={({ target }) => setPlace((target as HTMLElement).dataset.place ?? null)}
+        onBlur={({ relatedTarget }) => relatedTarget || setPlace(null)}
+      >
         <h1>{doc.title}</h1>
         <p>{doc.note}</p>
         <p className="small">{doc.readBy} The checks below run live.</p>
@@ -260,6 +298,8 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                   field.startsWith(`line_items.${i}.`),
                 );
                 const before = original.lines.find(({ id }) => id === line.id);
+                // Removing a line moves the rest up, but not on the paper.
+                const printedAt = before && `line_items.${original.lines.indexOf(before)}`;
                 const messagesId = `line-${i}-messages`;
                 return (
                   <tbody key={line.id}>
@@ -275,6 +315,7 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
                             </span>
                             <input
                               id={inputId(path)}
+                              data-place={printedAt && `${printedAt}.${field}`}
                               aria-label={fieldLabel(path)}
                               aria-invalid={state === "error"}
                               aria-describedby={state ? messagesId : undefined}
@@ -356,9 +397,10 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
 
         <section aria-labelledby="totals-title">
           <h2 id="totals-title">Tax and totals (₹)</h2>
+          <Sums result={result} />
           <div className="fields">{TOTALS.map(headerField)}</div>
         </section>
-        {changes(review).length > 0 ? (
+        {changed > 0 ? (
           <p className="undo">
             <Button icon={Undo2} onClick={() => dispatch({ type: "reset" })}>
               Undo all my changes
@@ -373,6 +415,33 @@ export function ReviewScreen({ doc, review, seen, dispatch, onExport }: Props) {
               </Button>
             </p>
           )
+        )}
+        {saved?.values === values && (
+          <section className="finish" aria-labelledby="finish-title">
+            <h2 id="finish-title" ref={finish} tabIndex={-1}>
+              Invoice exported
+            </h2>
+            <p>
+              Look for <strong>{saved.file}</strong> in your downloads. You confirmed{" "}
+              {confirmed.length} key fields and made{" "}
+              {changed === 0
+                ? "no corrections"
+                : `${changed} correction${changed === 1 ? "" : "s"}`}
+              .
+            </p>
+            {progress && <SampleProgress finished={progress.finished} total={progress.total} />}
+            <div className="actions">
+              {progress?.next ? (
+                <ButtonLink icon={ArrowRight} href={`#/${progress.next.id}`}>
+                  Next: {progress.next.title}
+                </ButtonLink>
+              ) : (
+                <ButtonLink icon={ArrowRight} href="#/spot">
+                  Spot the mistake
+                </ButtonLink>
+              )}
+            </div>
+          </section>
         )}
       </div>
 

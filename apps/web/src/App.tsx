@@ -12,6 +12,7 @@ import {
   startReview,
   type Values,
 } from "./review.ts";
+import { SpotScreen } from "./SpotScreen.tsx";
 import { samples } from "./samples.ts";
 import { UploadScreen } from "./UploadScreen.tsx";
 import { ButtonLink } from "./ui.tsx";
@@ -46,6 +47,17 @@ export function App() {
   const seen = Object.keys(exported)
     .filter((id) => id !== doc?.id)
     .map((id) => evaluate(reviewOf(id).values).invoice);
+
+  const finished = samples.filter(({ id }) => exported[id]).map(({ id }) => id);
+  const current = samples.findIndex(({ id }) => id === page);
+  const progress = {
+    finished: finished.length,
+    total: samples.length,
+    // Carries on from this sample, then starts again from the first.
+    next: [...samples.slice(current + 1), ...samples.slice(0, Math.max(0, current))].find(
+      ({ id }) => !exported[id],
+    ),
+  };
 
   const { state } = upload;
 
@@ -91,12 +103,15 @@ export function App() {
             review={reviewOf(doc.id)}
             seen={seen}
             dispatch={(action) => update(doc.id, action)}
+            progress={current === -1 ? null : progress}
             onExport={(values) => setExported((all) => ({ ...all, [doc.id]: values }))}
           />
         ) : page === "upload" ? (
           <UploadScreen {...upload} />
+        ) : page === "spot" ? (
+          <SpotScreen />
         ) : (
-          <Home />
+          <Home finished={finished} />
         )}
       </main>
     </>

@@ -84,3 +84,13 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
     </section>
   );
 }
+
+/** How many samples were exported in this tab. */
+export function SampleProgress({ finished, total }: { finished: number; total: number }) {
+  return (
+    <p className="progress">
+      <progress value={finished} max={total} aria-label="Samples finished" />
+      {finished} of {total} samples finished
+    </p>
+  );
+}
