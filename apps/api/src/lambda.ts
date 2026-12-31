@@ -3,6 +3,7 @@ import { handle, type LambdaEvent } from "@hono/aws-lambda";
 import { createApp } from "./app.ts";
 import { dynamoStore } from "./dynamo.ts";
 import { modalExtractor } from "./modal.ts";
+import { zerogpuExtractor } from "./zerogpu.ts";
 
 const setting = (name: string) => {
   const value = process.env[name];
@@ -17,17 +18,28 @@ async function secret(name: string): Promise<string> {
   return answer.Parameter.Value.trim();
 }
 
-const [tokenId, tokenSecret] = await Promise.all([
-  secret("/crossfoot/modal-token-id"),
-  secret("/crossfoot/modal-token-secret"),
-]);
+/** The chosen model host, and its key. */
+async function host() {
+  const kind = setting("EXTRACTOR");
+  if (kind === "zerogpu") {
+    const token = await secret("/crossfoot/hf-token");
+    return { extractor: zerogpuExtractor({ url: setting("SPACE_URL"), token }), key: token };
+  }
+  if (kind !== "modal") throw new Error(`Unknown EXTRACTOR: ${kind}`);
+  const [tokenId, tokenSecret] = await Promise.all([
+    secret("/crossfoot/modal-token-id"),
+    secret("/crossfoot/modal-token-secret"),
+  ]);
+  return { extractor: modalExtractor({ tokenId, tokenSecret }), key: tokenSecret };
+}
+const { extractor, key } = await host();
 
 export const handler = handle(
   createApp({
-    extractor: modalExtractor({ tokenId, tokenSecret }),
+    extractor,
     store: dynamoStore(setting("TABLE_NAME")),
     // Hashes of IP addresses cannot be reversed without the key, so it doubles as the salt.
-    salt: tokenSecret,
+    salt: key,
     open: setting("UPLOADS_ENABLED") === "true",
     origins: setting("ALLOWED_ORIGINS").split(","),
     ipOf: (c) => {

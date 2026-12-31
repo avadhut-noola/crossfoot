@@ -3,22 +3,32 @@
  *
  *   EXTRACTOR=saved (default)  answers with saved sample results after a few seconds; free
  *   EXTRACTOR=modal            uses the deployed Patram reader and your Modal login; costs GPU time
+ *   EXTRACTOR=zerogpu          uses the Space at SPACE_URL, with HF_TOKEN if it is set
  */
 import { serve } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { createApp } from "./app.ts";
+import type { Extractor } from "./extractor.ts";
 import { modalExtractor } from "./modal.ts";
 import { savedExtractor } from "./saved.ts";
 import { memoryStore } from "./store.ts";
+import { zerogpuExtractor } from "./zerogpu.ts";
 
 const kind = process.env.EXTRACTOR ?? "saved";
-if (kind !== "saved" && kind !== "modal") throw new Error(`Unknown EXTRACTOR: ${kind}`);
+const hosts: Record<string, () => Extractor> = {
+  saved: () => savedExtractor(Number(process.env.SAVED_DELAY_MS ?? 4000)),
+  modal: () => modalExtractor(),
+  zerogpu: () =>
+    zerogpuExtractor({
+      url: process.env.SPACE_URL ?? "http://127.0.0.1:7860",
+      token: process.env.HF_TOKEN,
+    }),
+};
+const extractor = hosts[kind]?.();
+if (!extractor) throw new Error(`Unknown EXTRACTOR: ${kind}`);
 
 const app = createApp({
-  extractor:
-    kind === "modal"
-      ? modalExtractor()
-      : savedExtractor(Number(process.env.SAVED_DELAY_MS ?? 4000)),
+  extractor,
   store: memoryStore(),
   salt: "local",
   open: process.env.UPLOADS_ENABLED !== "false",

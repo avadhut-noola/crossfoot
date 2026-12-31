@@ -1,0 +1,7 @@
+# Gradio is pinned in README.md. Versions 6 and up need a newer huggingface_hub than transformers 4 allows.
+torch==2.10.0
+torchvision==0.25.0
+transformers==4.57.6
+accelerate<2
+einops
+pillow

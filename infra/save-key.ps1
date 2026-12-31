@@ -1,6 +1,8 @@
-# Asks for the API's Modal token and saves it as two free, encrypted parameters.
+# Asks for the key of the API's model host and saves it as free, encrypted parameters.
+#   save-key.ps1 modal    or    save-key.ps1 huggingface
 # Nothing is shown on screen, written to a file or kept in the command history.
 param(
+  [Parameter(Mandatory)][ValidateSet("modal", "huggingface")][string]$ModelHost,
   [string]$AwsProfile = "crossfoot",
   [string]$Region = "ap-south-1"
 )
@@ -22,6 +24,10 @@ function Save-Parameter([string]$Name, [string]$Label, [string]$Start) {
   Write-Host "Saved $Name"
 }
 
-Save-Parameter "/crossfoot/modal-token-id" "token ID" "ak-"
-Save-Parameter "/crossfoot/modal-token-secret" "token secret" "as-"
-Write-Host "Done. Both parts of the key are saved."
+if ($ModelHost -eq "modal") {
+  Save-Parameter "/crossfoot/modal-token-id" "token ID" "ak-"
+  Save-Parameter "/crossfoot/modal-token-secret" "token secret" "as-"
+} else {
+  Save-Parameter "/crossfoot/hf-token" "Hugging Face token" "hf_"
+}
+Write-Host "Done. The key is saved."

@@ -9,7 +9,7 @@
 
 ## Settled since this handoff
 - Name, frameworks, repo layout, licence, model host and where the checks run: see [DECISIONS.md](DECISIONS.md).
-- Modal replaces ZeroGPU as the first model host. A move to ZeroGPU is planned from 30 January 2027.
+- Modal replaces ZeroGPU as the first model host. A move to ZeroGPU is under way.
 - The current design is in [ARCHITECTURE.md](ARCHITECTURE.md). The first sketch and build order are in the Git history.
 
 ## Model facts

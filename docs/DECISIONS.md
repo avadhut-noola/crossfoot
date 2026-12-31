@@ -21,16 +21,23 @@ Checked 30 December 2026. Recheck before relying on these.
 | Host | Finding |
 |---|---|
 | Modal | Scales to zero. L4 about $0.74 an hour plus CPU and memory. GPUs need a payment card |
-| ZeroGPU | Free hosting needs a verified account over 30 days old. Move planned from 30 January 2027, see below |
+| ZeroGPU | Free hosting needs a verified account over 30 days old. Move under way, see below |
 | ECS with a GPU machine | AWS samples report about 7 to 20 minutes from idle. GPU quota defaults to 0 |
 | Google Colab | Terms bar web services and remote proxies |
 | Ollama | No Patram build found |
 | Static Space, Gradio-Lite | No server compute or secrets |
 
 ### Planned move to ZeroGPU
-Decided on 1 January 2027. **Modal stays live until every check below passes.** ZeroGPU would make uploads free to run, with no payment card behind them.
+Decided on 1 January 2027. ZeroGPU would make uploads free to run, with no payment card behind them.
 
-**When:** from 30 January 2027. The project owner's Hugging Face account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email. The Space will run on that account, not on a borrowed one, so its access, limits and tokens stay with the project.
+1. **Now:** the Space runs on a friend's Hugging Face account, with their agreement, because ZeroGPU is already unlocked there.
+2. **From 30 January 2027:** it moves to the project owner's account. That account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email.
+
+**Modal stays live until every check below passes.** The friend only hosts the Space. The API calls it with the project owner's own token, so the friend's credentials are never part of Crossfoot.
+
+The code is ready in `model/space` and `apps/api/src/zerogpu.ts`, and works from upload to result with a stand-in for Patram. Two things shaped it:
+- **The Space keeps results itself,** in memory for 10 minutes under a random id. Gradio stops a read when the caller disconnects, and the API checks back in short requests.
+- **Gradio stays on version 5.** Version 6 and Patram's pinned `transformers` need different versions of `huggingface_hub`.
 
 What Hugging Face documents (checked 1 January 2027):
 
@@ -48,7 +55,7 @@ Checks before switching:
 4. The waiting time from idle, and whether 8 uploads fit into a day's GPU time.
 5. What Hugging Face keeps after a read, so the upload notice stays true.
 
-Then add a `zerogpu` extractor beside the Modal one, keep the Space's token in Parameter Store, switch, and test live uploads. The previous setting brings Modal back if anything goes wrong.
+Then switch the API, change the upload notice and test live uploads. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
 Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 

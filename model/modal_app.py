@@ -10,21 +10,22 @@ import time
 from pathlib import Path
 
 import modal
+from patram import MODEL_ID, REVISION
 
-MODEL_ID = "bharatgenai/Patram1.5-7B"
-# Pinned because the model ships its own Python code. Review that code before changing this.
-REVISION = "02bef1fe7f87ee19288aacca852a7314567e3d96"
 WEIGHTS = "/weights"
 MODEL_DIR = f"{WEIGHTS}/{REVISION}"
 # Both have 24 GB. The A10 costs more and is used only when no L4 is free.
 GPUS = ["L4", "A10"]
-MAX_NEW_TOKENS = 2048
 HERE = Path(__file__).parent
 
 app = modal.App("crossfoot-patram")
 volume = modal.Volume.from_name("crossfoot-patram-weights", create_if_missing=True)
 
-download_image = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub<1")
+download_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("huggingface_hub<1", "pillow")
+    .add_local_python_source("extraction", "patram")
+)
 reader_image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
@@ -36,7 +37,7 @@ reader_image = (
         "pillow",
     )
     .env({"HF_HUB_OFFLINE": "1", "HF_MODULES_CACHE": "/tmp/hf_modules"})
-    .add_local_python_source("extraction")
+    .add_local_python_source("extraction", "patram")
     .add_local_dir(HERE / "prompts", "/root/prompts")
 )
 
@@ -76,45 +77,17 @@ class Reader:
     def load(self) -> None:
         started = time.perf_counter()
         import torch
-        from transformers import AutoModelForImageTextToText, AutoProcessor
+        from patram import Patram
 
         self.torch = torch
-        self.processor = AutoProcessor.from_pretrained(MODEL_DIR, trust_remote_code=True)
-        self.model = AutoModelForImageTextToText.from_pretrained(
-            MODEL_DIR,
-            trust_remote_code=True,
-            torch_dtype=torch.bfloat16,
-            device_map={"": "cuda:0"},
-        ).eval()
+        self.patram = Patram(MODEL_DIR, device_map={"": "cuda:0"})
         self.load_seconds = round(time.perf_counter() - started, 1)
-
-    def _generate(self, image, prompt: str):
-        from extraction import Generation
-
-        torch = self.torch
-        messages = [
-            {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}
-        ]
-        text = self.processor.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
-        inputs = self.processor(text=text, images=[image], return_tensors="pt").to("cuda:0")
-        length = inputs["input_ids"].shape[1]
-        with torch.inference_mode():
-            output = self.model.generate(**inputs, do_sample=False, max_new_tokens=MAX_NEW_TOKENS)
-        new = output[0, length:]
-        return Generation(
-            text=self.processor.post_process_image_text_to_text(output[:, length:])[0].strip(),
-            input_tokens=length,
-            output_tokens=len(new),
-            hit_limit=len(new) >= MAX_NEW_TOKENS,
-        )
 
     @modal.method()
     def read(self, image: bytes, prompt_version: str) -> dict:
         from extraction import load_prompt, read_page
 
-        result = read_page(image, load_prompt(prompt_version), self._generate).to_dict()
+        result = read_page(image, load_prompt(prompt_version), self.patram.generate).to_dict()
         result["gpu"] = self.torch.cuda.get_device_name()
         result["load_seconds"] = self.load_seconds
         result["gpu_memory_gb"] = round(self.torch.cuda.max_memory_allocated() / 1e9, 1)
