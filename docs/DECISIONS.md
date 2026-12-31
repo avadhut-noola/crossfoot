@@ -9,7 +9,7 @@ Agreed on 30 December 2026.
 | Backend | Hono (TypeScript) on AWS Lambda | Shares the checks package with the browser | FastAPI |
 | Website host | New AWS Amplify, Basic plan | $0, deploys when `main` changes, pauses at its limits instead of billing | Older Amplify Hosting, which charges per use |
 | GST checks | One TypeScript package, run in the browser and on Lambda | The browser must re-check every correction; a second Python copy could disagree | Python plus TypeScript |
-| Model host | Modal, L4 or A10 GPU, off when idle | $30 monthly credit, quick setup | Gradio on ZeroGPU |
+| Model host | Modal today, L4 or A10 GPU, off when idle. Hugging Face ZeroGPU planned | $30 monthly credit, quick setup | Gradio on ZeroGPU, once it is proven |
 | Uploads | 2 per person and 8 in total per day | Keeps GPU use inside the credit | Samples only |
 | Storage | None for invoices | Privacy and cost | - |
 | Pages | One page per invoice | Multi-page is untested | - |
@@ -21,15 +21,40 @@ Checked 30 December 2026. Recheck before relying on these.
 | Host | Finding |
 |---|---|
 | Modal | Scales to zero. L4 about $0.74 an hour plus CPU and memory. GPUs need a payment card |
-| ZeroGPU | Free hosting needs a verified account over 30 days old. Possible trial from 30 January 2027 |
+| ZeroGPU | Free hosting needs a verified account over 30 days old. Move planned from 30 January 2027, see below |
 | ECS with a GPU machine | AWS samples report about 7 to 20 minutes from idle. GPU quota defaults to 0 |
 | Google Colab | Terms bar web services and remote proxies |
 | Ollama | No Patram build found |
 | Static Space, Gradio-Lite | No server compute or secrets |
 
+### Planned move to ZeroGPU
+Decided on 1 January 2027. **Modal stays live until every check below passes.** ZeroGPU would make uploads free to run, with no payment card behind them.
+
+**When:** from 30 January 2027. The project owner's Hugging Face account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email. The Space will run on that account, not on a borrowed one, so its access, limits and tokens stay with the project.
+
+What Hugging Face documents (checked 1 January 2027):
+
+| Topic | Fact |
+|---|---|
+| Free account | Up to 2 ZeroGPU Spaces, 5 minutes of GPU time a day |
+| GPU | Half an RTX Pro 6000 with 48 GB. Patram used 17.6 GB on Modal |
+| Software | Gradio only, Python 3.12 or 3.10, PyTorch 2.8 or newer |
+| Time for one call | 60 seconds unless a longer time is set |
+
+Checks before switching:
+1. Patram loads and runs in a private Space. This has never been tried.
+2. All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices.
+3. It is clear whose daily GPU time is used when our API calls the Space. The documentation does not say.
+4. The waiting time from idle, and whether 8 uploads fit into a day's GPU time.
+5. What Hugging Face keeps after a read, so the upload notice stays true.
+
+Then add a `zerogpu` extractor beside the Modal one, keep the Space's token in Parameter Store, switch, and test live uploads. The previous setting brings Modal back if anything goes wrong.
+
+Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
+
 ## Working rules
 - Protected `main`, short `feat/`, `fix/` and `docs/` branches, squash merge, one tag per milestone.
-- Biome and strict TypeScript; Ruff for Python. Vitest, pytest and one Playwright journey.
+- Biome and strict TypeScript; Ruff for Python. Vitest, pytest and Playwright.
 - `eval/gst_checks.py` and `eval/score.py` are a frozen reference. New rules go in `packages/gst-checks`.
 - Prompts are versioned. The 215 / 216 baseline belongs to version 1, `eval/extract_prompt.txt`. The app uses version 2, `model/prompts/v2.txt`.
 
@@ -51,14 +76,39 @@ M0 to M5 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 | M3 | Review screen with the 10 samples | Pick a sample, see findings, correct, confirm and export |
 | M4 | Live uploads with limits | Upload, quality check, clear errors; limits pass their tests |
 | M5 | Public launch | Live, with README, screenshots and GIF |
-| M6 | Evaluation | About 50 invoices, Patram against Qwen3.5-9B |
+| M6 | Better experience | The steps under "M6: better experience" are done and tested on the live site |
 
-The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so varied invoices moved to M6. The 10 existing samples stay, because they work without a GPU.
+The plan first had 30 samples in M3. Live uploads on Modal make the extra 20 unnecessary for the demo, so they were dropped. The 10 existing samples stay, because they work without a GPU. A wider accuracy test on about 50 invoices was planned and then dropped on 1 January 2027, so the accuracy score covers 10 simple invoices only.
+
+### M6: better experience
+Planned on 1 January 2027. It replaces the accuracy test. Steps 1 to 4 are done. The design rules are in [DESIGN.md](DESIGN.md).
+
+| Step | What changes | Done when |
+|---|---|---|
+| 1. Design system | One font (Archivo), fixed sets of text sizes, spacing and colours, one icon set (Lucide), shared buttons, fields and messages, written down in `docs/DESIGN.md` | No one-off sizes or colours are left in the styles |
+| 2. Review screen | Export explains what is missing instead of being greyed out, a removed line can be undone, line items fit a phone, the bottom bar takes one row, and leaving with unsaved corrections gives a warning | Each has a browser test on desktop and phone sizes |
+| 3. Interactive parts | The sums are shown and update as you type, selecting a finding shows its place on a sample invoice, an optional "spot the mistake" round, progress across the samples, and a clear finish after export | Each works by keyboard and with reduced motion |
+| 4. Clean-up | Generic design, padded wording, unused code and repeated documentation removed; the 2.1 MB scan and 0.8 MB photo made smaller | Impeccable's scan has no unexplained findings (its one note, a card on the home page's grey stage, is deliberate), and every sample picture loads quickly on a phone connection |
+| 5. Checks | Accessibility tests in CI, then a keyboard, zoom and phone check of every screen | No serious accessibility problems, and the live site is retested |
+
+Three choices made in step 3:
+- **Places are known for the samples only.** Patram does not say where it read a value, so an uploaded invoice shows no box instead of a guessed one.
+- **"Spot the mistake" makes a new invoice each time.** The checks in `packages/gst-checks` decide and explain what is wrong, so the round cannot teach a different rule.
+- **Progress lasts as long as the tab,** like everything else a visitor enters.
+
+Three choices made in step 4:
+- **Black, white and one highlighter** replaced the all-green look. Marking up an invoice is what the app does, so the yellow has a meaning.
+- **The first screen can be tried with one press.** See "First screen" in [DESIGN.md](DESIGN.md).
+- **The site uses smaller copies of the sample images.** All 10 together went from 3.6 MB to about 0.6 MB. The originals stay in `eval/images`, because they are what Patram read.
+
+People should come back because the app is useful and satisfying. There are no streaks, fake urgency or nagging.
+
+Sources: Laws of UX, GOV.UK Design System, Nielsen Norman Group, Vercel's Web Interface Guidelines and Deceptive Patterns.
 
 ## Assets
 | Asset | Needed by |
 |---|---|
 | Logo and favicon (SVG) | M3 |
-| About 40 more fictional invoices in varied layouts | M6 |
+| New screenshots and demo GIF after the redesign | M6 |
 | Screenshots: samples, review, findings, export | M5 |
 | Demo GIF, about 20 seconds: sample, flag, fix, export | M5 |

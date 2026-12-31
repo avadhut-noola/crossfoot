@@ -13,10 +13,10 @@ Run on 31 December 2026 with 10 fictional invoices. Model revision `02bef1f`. Ra
 
 - v1 matches the earlier playground result of 215 / 216.
 - The one mistake on legible invoices is `NT/12`, a partly hidden invoice number that should be null.
-- v2 read the original fields equally well, so the app will use v2.
-- These 10 invoices share a simple printed style and all go to Maharashtra. M3 adds more varied layouts; expect lower scores there.
+- v2 read the original fields equally well, so the app uses v2.
+- These 10 invoices share a simple printed style and all go to Maharashtra. Expect lower scores on other layouts, which have not been tested.
 
-**On the blurry photo, Patram invented values instead of returning null.** The GST checks raised five errors on it, but a blurry read could still contain wrong values that no rule catches. The image quality check in M4 must reject such photos first.
+**On the blurry photo, Patram invented values instead of returning null.** The GST checks raised five errors on it, but a blurry read could still contain wrong values that no rule catches. The image quality check rejects such photos before upload.
 
 ## Speed and cost
 
@@ -48,7 +48,7 @@ Tested on 31 December 2026 with two fictional samples, sent through the deployed
 
 ## Still open
 - Whether a running job can go past the Modal budget. This was not tested.
-- Modal's docs say results of background calls stay available for up to 7 days. The upload notice must say so. Deleting them sooner was not tested.
+- Modal's docs say results of background calls stay available for up to 7 days. The upload notice says so. Deleting them sooner was not tested.
 - Model code runs with no network and no secrets. Review it again before changing the pinned revision.
 
 ## Run it again

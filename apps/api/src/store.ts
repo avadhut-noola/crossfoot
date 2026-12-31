@@ -11,7 +11,7 @@ export interface Job {
   finished: boolean;
 }
 
-export interface CounterChange {
+interface CounterChange {
   id: string;
   /** What was read before deciding, or undefined when there was no record. */
   seen: Counter | undefined;

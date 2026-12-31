@@ -17,15 +17,14 @@ flowchart LR
   H --> E[Export]
 ```
 
-| Layer | Use case | Status |
-|---|---|---|
-| Image quality check | 1. Blurry photo | Built, M4 |
-| GST checks | 1. Blurry photo | Built, M1 |
-| Person confirms key fields | 2. Partly hidden value | Built, M3 |
-| Waiting state and fallback GPU | 3. No GPU free | Fallback built in M2; waiting state built in M4 |
-| Varied samples and scoring | 4. Unfamiliar layouts | Scoring built in M2; varied samples planned, M6 |
-| Notice and data limits | 5. Results kept by the host | Built, M4 |
-| Upload limits and budget | 6. Spending | Budget set; limits built in M4 |
+| Layer | Lesson it comes from |
+|---|---|
+| Image quality check, GST checks | 1. Blurry photo |
+| Person confirms key fields | 2. Partly hidden value |
+| Waiting message, second GPU type | 3. No GPU free |
+| Honest scoring | 4. Unfamiliar layouts |
+| Upload notice, no invoice contents in logs | 5. Results kept by the host |
+| Upload limits and budget | 6. Spending |
 
 ## 1. A blurry photo produces invented values
 - **Finding:** on the blurry invoice, Patram returned numbers that are not on the page instead of null. Only 12 of 24 values were right.
@@ -48,7 +47,7 @@ flowchart LR
 ## 4. Simple samples flatter the model
 - **Finding:** all 10 test invoices share a similar, simple printed layout.
 - **Why it matters:** the 215 / 216 score describes these invoices, not invoices in general.
-- **Design response:** say clearly that the score covers 10 simple invoices. The M6 evaluation adds varied layouts, more lines, discounts, stamps and scan damage, and publishes the new score whatever it is.
+- **Design response:** say clearly that the score covers 10 simple invoices. Varied layouts, more lines, discounts, stamps and scan damage have not been tested.
 - **Remaining risk:** fictional samples are still cleaner than real paperwork. The project does not use real invoices, so it makes no claim about them.
 
 ## 5. The host keeps results after we are done

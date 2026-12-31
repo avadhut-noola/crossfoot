@@ -1,6 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
-const API = "http://127.0.0.1:8788";
+// Set E2E_PORT when another program already uses the usual port.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
+const API_PORT = PORT + 4615;
+const SITE = `http://localhost:${PORT}`;
+const API = `http://127.0.0.1:${API_PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -8,14 +12,14 @@ export default defineConfig({
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
   use: {
-    baseURL: "http://localhost:4173",
+    baseURL: SITE,
     // Uses the installed Chrome, which GitHub's Ubuntu runners also have, so nothing is downloaded.
     channel: "chrome",
   },
   webServer: [
     {
-      command: "npm run build && npm run preview -- --strictPort",
-      url: "http://localhost:4173",
+      command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+      url: SITE,
       reuseExistingServer: false,
       env: { VITE_API_URL: API },
     },
@@ -24,7 +28,7 @@ export default defineConfig({
       command: "node ../api/src/local.ts",
       url: `${API}/health`,
       reuseExistingServer: false,
-      env: { EXTRACTOR: "saved", PORT: "8788", SAVED_DELAY_MS: "1000" },
+      env: { EXTRACTOR: "saved", PORT: String(API_PORT), SITE, SAVED_DELAY_MS: "1000" },
     },
   ],
 });

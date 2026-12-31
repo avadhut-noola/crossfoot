@@ -9,7 +9,7 @@ To *crossfoot* is to check that the rows and columns of figures agree.
 ![Picking a sample invoice, correcting its wrong total, confirming four fields and exporting](docs/images/demo.gif)
 
 ## How it works
-1. Pick one of the sample invoices, or upload a photo or PDF of a test invoice.
+1. Try the checks on the first screen, then pick one of the sample invoices, or upload a photo or PDF of a test invoice.
 2. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads the fields. It only reads; it never judges.
 3. Code checks the GSTINs, line maths, tax type and totals.
 4. A person corrects flagged fields and confirms the key ones.
@@ -31,7 +31,7 @@ The model reads, code checks and a person decides. Sample invoices are checked e
 | One TypeScript rules package | The browser and the API run the same code, so they cannot disagree |
 | A GPU that turns off when idle | About $0.03 per upload instead of paying all day; the cost is a wait of about 40 seconds |
 | Start a job, then ask for the result | A slow start or a queue for a GPU cannot time out the request |
-| One `/extract` interface | The model host can change without touching the rest of the app |
+| One `/extract` interface | The model host can change without touching the rest of the app. A [move to ZeroGPU](docs/DECISIONS.md#planned-move-to-zerogpu) is planned |
 | Four required confirmations | Some misreads look valid, so no rule can catch them |
 
 More: [full design](docs/ARCHITECTURE.md) and [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md), the lessons behind these choices.
@@ -66,6 +66,7 @@ python -m pytest
 - [Architecture](docs/ARCHITECTURE.md)
 - [Trust, but Verify](docs/ARCHITECTURE_LESSONS.md): architecture lessons from the project
 - [Decisions and milestones](docs/DECISIONS.md)
+- [Design system](docs/DESIGN.md)
 - [Deploying](infra/README.md)
 - [Original handoff](docs/HANDOFF.md)
 

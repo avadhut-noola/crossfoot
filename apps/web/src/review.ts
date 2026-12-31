@@ -21,6 +21,10 @@ export interface Review {
   original: Values;
   values: Values;
   confirmed: ConfirmField[];
+  /** Lines taken out, latest last, so that each can be put back where it was. */
+  removed: { line: Line; index: number }[];
+  /** The review as it was before a reset, until the next action. */
+  beforeReset: Review | null;
 }
 
 export const LABELS: Record<HeaderField, string> = {
@@ -80,7 +84,7 @@ export function startReview(raw: unknown): Review {
       ...pick(isObject(item) ? item : {}, LINE_FIELDS),
     })),
   };
-  return { original, values: original, confirmed: [] };
+  return { original, values: original, confirmed: [], removed: [], beforeReset: null };
 }
 
 export type Action =
@@ -88,10 +92,14 @@ export type Action =
   | { type: "line"; id: string; field: LineField; value: string }
   | { type: "add-line" }
   | { type: "remove-line"; id: string }
+  | { type: "restore-line" }
   | { type: "confirm"; field: ConfirmField; on: boolean }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "undo-reset" };
 
-export function reduceReview(review: Review, action: Action): Review {
+export function reduceReview(before: Review, action: Action): Review {
+  if (action.type === "undo-reset") return before.beforeReset ?? before;
+  const review: Review = { ...before, beforeReset: null };
   const { values } = review;
   const setLines = (lines: Line[]): Review => ({ ...review, values: { ...values, lines } });
   switch (action.type) {
@@ -109,14 +117,30 @@ export function reduceReview(review: Review, action: Action): Review {
         ),
       );
     case "add-line": {
-      const added = values.lines
+      const added = [...values.lines, ...review.removed.map(({ line }) => line)]
         .filter((line) => line.id.startsWith("added-"))
         .map((line) => Number(line.id.slice(6)));
       const id = `added-${Math.max(0, ...added) + 1}`;
       return setLines([...values.lines, { id, ...pick({}, LINE_FIELDS) }]);
     }
-    case "remove-line":
-      return setLines(values.lines.filter((line) => line.id !== action.id));
+    case "remove-line": {
+      const index = values.lines.findIndex(({ id }) => id === action.id);
+      const line = values.lines[index];
+      if (!line) return review;
+      return {
+        ...setLines(values.lines.filter(({ id }) => id !== action.id)),
+        removed: [...review.removed, { line, index }],
+      };
+    }
+    case "restore-line": {
+      const last = review.removed.at(-1);
+      if (!last) return review;
+      const { line, index } = last;
+      return {
+        ...setLines([...values.lines.slice(0, index), line, ...values.lines.slice(index)]),
+        removed: review.removed.slice(0, -1),
+      };
+    }
     case "confirm":
       return {
         ...review,
@@ -125,7 +149,13 @@ export function reduceReview(review: Review, action: Action): Review {
         ),
       };
     case "reset":
-      return { original: review.original, values: review.original, confirmed: [] };
+      return {
+        original: review.original,
+        values: review.original,
+        confirmed: [],
+        removed: [],
+        beforeReset: before,
+      };
   }
 }
 
@@ -154,7 +184,7 @@ export function evaluate(values: Values, seen: readonly SeenInvoice[] = []): Res
   return { invoice, issues: [...unreadable, ...findings] };
 }
 
-export interface Change {
+interface Change {
   field: string;
   original: string | null;
   final: string | null;
@@ -189,3 +219,9 @@ export function fieldLabel(field: string): string {
   if (index === undefined || key === undefined) return "Line items";
   return `Line ${Number(index) + 1}, ${LINE_LABELS[key as LineField].replace(/^[A-Z][a-z]/, (s) => s.toLowerCase())}`;
 }
+
+/** The most serious severity present, if any. */
+export const worst = (issues: Issue[]) =>
+  (["error", "warning", "unchecked"] as const).find((level) =>
+    issues.some(({ severity }) => severity === level),
+  );

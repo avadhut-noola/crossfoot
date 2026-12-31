@@ -1,10 +1,21 @@
+import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Doc } from "./doc.ts";
 import { Home } from "./Home.tsx";
 import { ReviewScreen } from "./ReviewScreen.tsx";
-import { type Action, evaluate, type Review, reduceReview, startReview } from "./review.ts";
+import {
+  type Action,
+  changes,
+  evaluate,
+  type Review,
+  reduceReview,
+  startReview,
+  type Values,
+} from "./review.ts";
+import { SpotScreen } from "./SpotScreen.tsx";
 import { samples } from "./samples.ts";
 import { UploadScreen } from "./UploadScreen.tsx";
+import { ButtonLink } from "./ui.tsx";
 import { useUpload } from "./useUpload.ts";
 
 const pageFromHash = () => location.hash.replace(/^#\/?/, "");
@@ -14,7 +25,8 @@ export function App() {
   // Uploads and reviews live only in this tab and are gone when it closes.
   const [uploads, setUploads] = useState<Doc[]>([]);
   const [reviews, setReviews] = useState<Record<string, Review>>({});
-  const [exported, setExported] = useState<string[]>([]);
+  /** The values each invoice had when it was last exported. */
+  const [exported, setExported] = useState<Record<string, Values>>({});
   const upload = useUpload((doc) => setUploads((all) => [...all, doc]));
 
   useEffect(() => {
@@ -32,11 +44,40 @@ export function App() {
     reviews[id] ?? startReview(docs.find((item) => item.id === id)?.raw);
   const update = (id: string, action: Action) =>
     setReviews((all) => ({ ...all, [id]: reduceReview(all[id] ?? reviewOf(id), action) }));
-  const seen = exported
+  const seen = Object.keys(exported)
     .filter((id) => id !== doc?.id)
     .map((id) => evaluate(reviewOf(id).values).invoice);
 
+  const finished = samples.filter(({ id }) => exported[id]).map(({ id }) => id);
+  const current = samples.findIndex(({ id }) => id === page);
+  const progress = {
+    finished: finished.length,
+    total: samples.length,
+    // Carries on from this sample, then starts again from the first.
+    next: [...samples.slice(current + 1), ...samples.slice(0, Math.max(0, current))].find(
+      ({ id }) => !exported[id],
+    ),
+  };
+
   const { state } = upload;
+
+  // An upload costs one of two tries, so an unexported one counts even before any correction.
+  const unsaved =
+    state.phase === "reading" ||
+    docs.some(({ id, raw }) => {
+      const review = reviews[id];
+      if (exported[id] && exported[id] === review?.values) return false;
+      const paidFor = raw !== null && uploads.some((item) => item.id === id);
+      return paidFor || (review !== undefined && changes(review).length > 0);
+    });
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
+  const uploadHref = state.phase === "ready" ? `#/${state.id}` : "#/upload";
   const uploadLink = {
     idle: "Upload an invoice",
     reading: "Reading your invoice…",
@@ -51,9 +92,9 @@ export function App() {
           <img src="/logo.svg" alt="" width="32" height="32" />
           Crossfoot
         </a>
-        <a className="button" href={state.phase === "ready" ? `#/${state.id}` : "#/upload"}>
+        <ButtonLink icon={Upload} href={uploadHref}>
           {uploadLink}
-        </a>
+        </ButtonLink>
       </header>
       <main>
         {doc ? (
@@ -63,12 +104,15 @@ export function App() {
             review={reviewOf(doc.id)}
             seen={seen}
             dispatch={(action) => update(doc.id, action)}
-            onExport={() => setExported((ids) => [...new Set([...ids, doc.id])])}
+            progress={current === -1 ? null : progress}
+            onExport={(values) => setExported((all) => ({ ...all, [doc.id]: values }))}
           />
         ) : page === "upload" ? (
           <UploadScreen {...upload} />
+        ) : page === "spot" ? (
+          <SpotScreen />
         ) : (
-          <Home />
+          <Home finished={finished} uploadHref={uploadHref} />
         )}
       </main>
     </>

@@ -6,10 +6,10 @@ const MIN_SIDE = 700;
  * Set from measurements on the sample invoices: the blurry photo scores 0.33 and every legible one
  * at least 0.65. A sharp page blurred by a radius of 1.5 pixels scores 0.33.
  */
-export const MIN_SHARPNESS = 0.4;
+const MIN_SHARPNESS = 0.4;
 const REACH = 6;
 
-export interface Quality {
+interface Quality {
   /** Brightness of the paper, from 0 to 255. */
   white: number;
   contrast: number;
@@ -20,7 +20,7 @@ export interface Quality {
 }
 
 /** Measures a greyscale image with one byte for each pixel. */
-export function measure(grey: Uint8Array, width: number, height: number): Quality {
+function measure(grey: Uint8Array, width: number, height: number): Quality {
   const counts = new Uint32Array(256);
   for (const value of grey) counts[value] = (counts[value] ?? 0) + 1;
   const percentile = (share: number) => {

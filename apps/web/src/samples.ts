@@ -1,7 +1,8 @@
 import run from "../../../eval/runs/2026-12-31-modal.json";
 import type { Doc, Source } from "./doc.ts";
 
-const images = import.meta.glob<string>("../../../eval/images/*.png", {
+/** Smaller copies for the web. Patram read the originals in eval/images. */
+const images = import.meta.glob<string>("./samples/*.webp", {
   eager: true,
   import: "default",
   query: "?url",
@@ -48,7 +49,7 @@ export const samples: Doc[] = TEXT.map(([id, title, note]) => ({
   id,
   title,
   note,
-  image: images[`../../../eval/images/${id}.png`] ?? "",
+  image: images[`./samples/${id}.webp`] ?? "",
   raw: reads[id].data,
   readBy: `Read earlier by Patram 1.5 on ${readDate}, in ${Math.round(reads[id].seconds)} seconds.`,
   source,

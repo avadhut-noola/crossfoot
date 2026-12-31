@@ -9,23 +9,8 @@
 
 ## Settled since this handoff
 - Name, frameworks, repo layout, licence, model host and where the checks run: see [DECISIONS.md](DECISIONS.md).
-- Modal replaces ZeroGPU as the first model host. ZeroGPU is an optional later trial.
-- The current design is in [ARCHITECTURE.md](ARCHITECTURE.md); the sketch and build order below are kept as history.
-
-## First architecture sketch
-```mermaid
-flowchart LR
-  U[Visitor] --> W[Website on Amplify]
-  W -->|sample invoice| S[Saved results]
-  W -->|new upload| Q[Image quality check]
-  Q --> E["/extract interface"]
-  E --> P[Patram 1.5 on ZeroGPU]
-  P --> N[Normalise dates and numbers]
-  S --> G[GST checks]
-  N --> G
-  G --> R[Human review]
-  R --> X[Export JSON or Excel]
-```
+- Modal replaces ZeroGPU as the first model host. A move to ZeroGPU is planned from 30 January 2027.
+- The current design is in [ARCHITECTURE.md](ARCHITECTURE.md). The first sketch and build order are in the Git history.
 
 ## Model facts
 - `bharatgenai/Patram1.5-7B`, Apache 2.0, about 16 GB. Hugging Face login and access form required.
@@ -58,10 +43,3 @@ Playground: 10 credits a page, 910 of 1,000 left. Uploads there are used for tra
 - Partial values such as `NT/12` pass.
 - Uses buyer state instead of place of supply.
 - No date conversion, duplicate detection, HSN checks or unit tests.
-
-## Build order
-1. Repo setup, architecture and decisions.
-2. GST checks as a tested package.
-3. Prove Patram on ZeroGPU behind `/extract`. Do this before the full UI, since it is the biggest unknown.
-4. Review screen, saved samples, export.
-5. About 50 varied invoices, compared with Qwen3.5-9B; publish results in the README.

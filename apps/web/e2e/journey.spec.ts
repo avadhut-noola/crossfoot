@@ -19,9 +19,8 @@ test("pick a sample, fix it, confirm and export", async ({ page }) => {
   await expect(page.getByText("Read as: 20,547.00")).toBeVisible();
 
   const excel = page.getByRole("button", { name: "Export to Excel" });
-  await expect(excel).toBeDisabled();
   for (const box of await page.getByRole("checkbox").all()) await box.check();
-  await expect(excel).toBeEnabled();
+  await expect(page.getByText("Ready to export.")).toBeVisible();
 
   const [workbook] = await Promise.all([page.waitForEvent("download"), excel.click()]);
   expect(workbook.suggestedFilename()).toBe("crossfoot-TC-26-27-0115.xlsx");
@@ -37,17 +36,87 @@ test("pick a sample, fix it, confirm and export", async ({ page }) => {
 
   // Editing a confirmed field takes its confirmation away.
   await total.fill("19,648.00");
-  await expect(excel).toBeDisabled();
+  await expect(page.getByText("3 of 4 confirmed")).toBeVisible();
   expect(problems).toEqual([]);
 });
 
-test("the next button steps through the fields still to confirm", async ({ page }) => {
+test("exporting too early leads to each field still to confirm", async ({ page }) => {
+  let downloads = 0;
+  page.on("download", () => downloads++);
   await page.goto("/#/01_clean_intra");
   await page.getByRole("checkbox", { name: /Buyer GSTIN/ }).check();
-  const next = page.getByRole("button", { name: "Next to confirm" });
-  for (const name of ["Supplier GSTIN", "Invoice number", "Grand total", "Supplier GSTIN"]) {
-    await next.click();
-    await expect(page.getByRole("textbox", { name })).toBeFocused();
+  const excel = page.getByRole("button", { name: "Export to Excel" });
+  let left = 3;
+  for (const name of [/Supplier GSTIN/, /Invoice number/, /Grand total/]) {
+    await excel.click();
+    await expect(page.getByText(`Confirm ${left--} more to export`)).toBeVisible();
+    const box = page.getByRole("checkbox", { name });
+    await expect(box).toBeFocused();
+    await expect(box).toHaveAccessibleDescription(/then tick it to export/);
+    await page.keyboard.press("Space");
+    await expect(box).toBeChecked();
+  }
+  expect(downloads).toBe(0);
+  await Promise.all([page.waitForEvent("download"), excel.click()]);
+});
+
+test("a removed line and a full reset can both be undone", async ({ page }) => {
+  await page.goto("/#/01_clean_intra");
+  await page.getByRole("button", { name: "Remove line 2" }).click();
+  await expect(page.getByText("Removed Hex bolt M8 (box).")).toBeVisible();
+  const putBack = page.getByRole("button", { name: "Put it back" });
+  await expect(putBack).toBeFocused();
+  await putBack.click();
+  const second = page.getByRole("textbox", { name: "Line 2, description" });
+  await expect(second).toHaveValue("Hex bolt M8 (box)");
+  await expect(second).toBeFocused();
+
+  const name = page.getByRole("textbox", { name: "Supplier name" });
+  await name.fill("New name");
+  await page.getByRole("button", { name: "Undo all my changes" }).click();
+  await expect(name).toHaveValue("Testwala Components (Fictional)");
+  await page.getByRole("button", { name: "Put them back" }).click();
+  await expect(name).toHaveValue("New name");
+});
+
+test("warns before unsaved corrections are lost, and not after an export", async ({ page }) => {
+  let warnings = 0;
+  page.on("dialog", (dialog) => {
+    warnings++;
+    return dialog.accept();
+  });
+  await page.goto("/#/01_clean_intra");
+  const name = page.getByRole("textbox", { name: "Supplier name" });
+  await name.click();
+  await page.reload();
+  expect(warnings).toBe(0);
+
+  await name.fill("New name");
+  await page.reload();
+  expect(warnings).toBe(1);
+
+  await name.fill("New name");
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "JSON" }).click(),
+  ]);
+  await page.reload();
+  expect(warnings).toBe(1);
+});
+
+test("a phone shows every line item value and a one-row export bar", async ({ page }) => {
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#/01_clean_intra");
+    for (const field of ["description", "HSN", "quantity", "rate", "GST %", "amount"]) {
+      const box = await page.getByRole("textbox", { name: `Line 1, ${field}` }).boundingBox();
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+      expect(box?.width).toBeGreaterThan(60);
+    }
+    const bar = await page.getByRole("region", { name: "Export" }).boundingBox();
+    expect(bar?.height).toBeLessThan(80);
   }
 });
 

@@ -140,7 +140,7 @@ flowchart TB
 | `EXTRACTOR` | `saved`, `modal` | Local API only: a saved result, or the real reader. AWS always uses Modal |
 | `UPLOADS_ENABLED` | `true`, `false` | Locks or opens uploads; samples always work |
 
-A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. ZeroGPU is an optional later trial.
+A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. Hugging Face ZeroGPU is the planned next host: see [the move](DECISIONS.md#planned-move-to-zerogpu).
 
 ## Upload limits
 
@@ -163,9 +163,9 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 ## Repo layout
 
 ```
-apps/web/             React site; reads the samples straight from eval/
+apps/web/             React site, with small web copies of the sample images
 packages/gst-checks/  Invoice schema, normalising, GST rules
-eval/                 Existing scripts and invoices, plus the sample generator
+eval/                 Reference scripts, original invoices and saved reads
 apps/api/             Hono API: Lambda and local entry, model connector, upload limits
 model/                Patram reader on Modal (Python)
 infra/                AWS SAM template: Lambda and DynamoDB
