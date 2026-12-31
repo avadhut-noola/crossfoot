@@ -1,6 +1,6 @@
 # Crossfoot
 
-Reads an Indian GST invoice, checks it with plain code, lets a person correct it, and exports JSON or Excel.
+Reads an Indian GST invoice with Patram 1.5 (sovereign Indian vision model), checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
 **[Try it live: crossfoot.amplify.app](https://crossfoot.amplify.app)**. The 10 samples need no upload. Uploads are limited to 2 per person and 8 in total a day, and must be fictional or test invoices.
 
@@ -10,7 +10,7 @@ To *crossfoot* is to check that the rows and columns of figures agree.
 
 ## How it works
 1. Try the checks on the first screen, then pick one of the sample invoices, or upload a photo or PDF of a test invoice.
-2. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) (sovereign Indian vision model) reads the fields. It only reads; it never judges.
+2. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads the fields. It only reads; it never judges.
 3. Code checks the GSTINs, line maths, tax type and totals.
 4. A person corrects flagged fields and confirms the key ones.
 5. Export JSON or Excel.
