@@ -5,6 +5,7 @@ import type { Extractor } from "./extractor.ts";
 export function savedExtractor(delayMs: number): Extractor {
   const started = new Map<string, number>();
   return {
+    host: "saved",
     model: "saved sample result",
     prompt: "v2",
     async start() {

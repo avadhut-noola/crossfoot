@@ -8,6 +8,15 @@ Parameters:
     AllowedValues: ["true", "false"]
     Default: "true"
     Description: Set to false to close uploads. The samples keep working.
+  Extractor:
+    Type: String
+    AllowedValues: [modal, zerogpu]
+    Default: modal
+    Description: Where Patram runs. Switching back to modal needs no other change.
+  SpaceUrl:
+    Type: String
+    Default: ""
+    Description: The Hugging Face Space's own address, such as https://owner-name.hf.space. Only for zerogpu.
   AllowedOrigins:
     Type: String
     Default: https://crossfoot.amplify.app,http://localhost:5173,http://localhost:4173
@@ -52,7 +61,9 @@ Resources:
                 Resource: !GetAtt Table.Arn
               - Effect: Allow
                 Action: ssm:GetParameter
-                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/crossfoot/modal-token-*
+                Resource:
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/crossfoot/modal-token-*
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/crossfoot/hf-token
 
   Api:
     Type: AWS::Serverless::Function
@@ -73,6 +84,8 @@ Resources:
           TABLE_NAME: !Ref Table
           UPLOADS_ENABLED: !Ref UploadsEnabled
           ALLOWED_ORIGINS: !Ref AllowedOrigins
+          EXTRACTOR: !Ref Extractor
+          SPACE_URL: !Ref SpaceUrl
       # Public on purpose. The upload limits are inside the API.
       FunctionUrlConfig:
         AuthType: NONE

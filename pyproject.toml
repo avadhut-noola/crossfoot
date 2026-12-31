@@ -9,4 +9,4 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["eval/tests", "model/tests"]
-pythonpath = ["eval", "model"]
+pythonpath = ["eval", "model", "model/space"]

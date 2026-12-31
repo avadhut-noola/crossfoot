@@ -31,6 +31,7 @@ export function modalExtractor(key?: ModalKey): Extractor {
   };
 
   return {
+    host: "modal",
     model: "bharatgenai/Patram1.5-7B",
     prompt: PROMPT,
     async start(image) {

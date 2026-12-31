@@ -4,6 +4,8 @@ const API_URL = (import.meta.env.VITE_API_URL ?? LOCAL_API).replace(/\/$/, "");
 
 export interface Status {
   open: boolean;
+  /** Missing until the API that names it is deployed. */
+  host?: "modal" | "zerogpu" | "saved";
   left: number;
   reason: "person_limit" | "site_limit" | null;
   retry_at: number | null;

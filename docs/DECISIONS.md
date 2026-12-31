@@ -21,16 +21,23 @@ Checked 30 December 2026. Recheck before relying on these.
 | Host | Finding |
 |---|---|
 | Modal | Scales to zero. L4 about $0.74 an hour plus CPU and memory. GPUs need a payment card |
-| ZeroGPU | Free hosting needs a verified account over 30 days old. Move planned from 30 January 2027, see below |
+| ZeroGPU | Free hosting needs a verified account over 30 days old. Move under way, see below |
 | ECS with a GPU machine | AWS samples report about 7 to 20 minutes from idle. GPU quota defaults to 0 |
 | Google Colab | Terms bar web services and remote proxies |
 | Ollama | No Patram build found |
 | Static Space, Gradio-Lite | No server compute or secrets |
 
 ### Planned move to ZeroGPU
-Decided on 1 January 2027. **Modal stays live until every check below passes.** ZeroGPU would make uploads free to run, with no payment card behind them.
+Decided on 1 January 2027. ZeroGPU would make uploads free to run, with no payment card behind them.
 
-**When:** from 30 January 2027. The project owner's Hugging Face account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email. The Space will run on that account, not on a borrowed one, so its access, limits and tokens stay with the project.
+1. **Now:** the Space runs on a friend's Hugging Face account, with their agreement, because ZeroGPU is already unlocked there.
+2. **From 30 January 2027:** it moves to the project owner's account. That account was created around 29 December 2026, and free hosting needs an account over 30 days old with a verified email.
+
+**Modal stays live until every check below passes.** The friend only hosts the Space. The API calls it with the project owner's own token, so the friend's credentials are never part of Crossfoot.
+
+The code is ready in `model/space` and `apps/api/src/zerogpu.ts`, and works from upload to result with a stand-in for Patram. Two things shaped it:
+- **The Space keeps results itself,** in memory for 10 minutes under a random id. Gradio stops a read when the caller disconnects, and the API checks back in short requests.
+- **Gradio stays on version 5.** Version 6 and Patram's pinned `transformers` need different versions of `huggingface_hub`.
 
 What Hugging Face documents (checked 1 January 2027):
 
@@ -42,13 +49,18 @@ What Hugging Face documents (checked 1 January 2027):
 | Time for one call | 60 seconds unless a longer time is set |
 
 Checks before switching:
-1. Patram loads and runs in a private Space. This has never been tried.
-2. All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices.
-3. It is clear whose daily GPU time is used when our API calls the Space. The documentation does not say.
-4. The waiting time from idle, and whether 8 uploads fit into a day's GPU time.
-5. What Hugging Face keeps after a read, so the upload notice stays true.
 
-Then add a `zerogpu` extractor beside the Modal one, keep the Space's token in Parameter Store, switch, and test live uploads. The previous setting brings Modal back if anything goes wrong.
+| Check | Result on 1 January 2027 |
+|---|---|
+| Patram loads and runs in a private Space | **Passed.** It loaded in under a minute after the build |
+| All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **Passed.** All 10 results are identical to Modal's, including the made-up values on the blurry invoice. Saved in `eval/runs/2027-01-01-zerogpu.json` |
+| Whose daily GPU time our API calls use | **Passed.** The token's account pays, not the Space owner's: 2 reads took the project owner's account from 0 to 0.3 of 5 minutes. Calls without a token count as signed out, 2 minutes a day |
+| Waiting time, and whether 8 uploads fit into a day | **Passed for GPU time.** 10 reads used 1.3 of the 5 minutes, and each took 8 to 15 seconds with the wait. The Space sleeps after 48 hours without use. A rebuild and start took 54 seconds; waking from sleep has not been tried |
+| What Hugging Face keeps after a read | **Not documented.** The privacy policy (28 March 2023) and the Spaces docs say nothing about request content or give a time limit. Our own code keeps a result in memory for 10 minutes. The upload notice says so, and takes the host's name from the API, so it follows a switch by itself |
+
+The Space is public, so that the API can use the project owner's token. Strangers can call it, but calls without our token do not use our GPU time.
+
+Then publish the site, so the notice is ready, switch the API and test a live upload. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
 Source: [Hugging Face: ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu).
 

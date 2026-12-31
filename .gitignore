@@ -31,3 +31,4 @@ Thumbs.db
 
 # AWS SAM lives in its own environment, apart from the Modal tools
 .venv-sam/
+model/space/dist/
