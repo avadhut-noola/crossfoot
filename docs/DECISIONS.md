@@ -49,11 +49,14 @@ What Hugging Face documents (checked 1 January 2027):
 | Time for one call | 60 seconds unless a longer time is set |
 
 Checks before switching:
-1. Patram loads and runs in a private Space. This has never been tried.
-2. All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices.
-3. It is clear whose daily GPU time is used when our API calls the Space. The documentation does not say.
-4. The waiting time from idle, and whether 8 uploads fit into a day's GPU time.
-5. What Hugging Face keeps after a read, so the upload notice stays true.
+
+| Check | Result on 1 January 2027 |
+|---|---|
+| Patram loads and runs in a private Space | **Passed.** It loaded in under a minute after the build |
+| All 10 samples score the same as on Modal: 233 of 234 on the 9 legible invoices | **3 of 10 read,** each identical to Modal's result, before the signed-out GPU time ran out |
+| Whose daily GPU time our API calls use | **Partly known.** Calls without a token count as signed out, 2 minutes a day, and not against the account that owns the Space. Calls with a token are not tested |
+| Waiting time, and whether 8 uploads fit into a day | Reads took 7 to 11 seconds, against 12 to 15 on Modal, or 9 to 16 with the wait for a GPU. Start from sleep is not measured |
+| What Hugging Face keeps after a read | Not checked |
 
 Then switch the API, change the upload notice and test live uploads. The steps, and the way back to Modal, are in [infra/README.md](../infra/README.md#change-the-model-host).
 
