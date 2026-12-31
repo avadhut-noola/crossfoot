@@ -1,4 +1,4 @@
-import { type ClsInstance, ModalClient } from "modal";
+import { type ClsInstance, ModalClient, TimeoutError } from "modal";
 import type { Extractor } from "./extractor.ts";
 
 const APP = "crossfoot-patram";
@@ -45,10 +45,10 @@ export function modalExtractor(key?: ModalKey): Extractor {
         return { status: "done", data: output.data, seconds: output.seconds };
       } catch (error) {
         const name = error instanceof Error ? error.constructor.name : "unknown";
-        if (name === "TimeoutError") return { status: "waiting" };
         if (["FunctionTimeoutError", "RemoteError", "ExecutionError"].includes(name)) {
           return { status: "failed", reason: name };
         }
+        if (error instanceof TimeoutError) return { status: "waiting" };
         // Probably a passing network problem. The caller's deadline ends the wait if it is not.
         console.warn("modal poll problem", name);
         return { status: "waiting" };

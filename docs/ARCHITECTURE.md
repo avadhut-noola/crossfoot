@@ -1,6 +1,6 @@
 # Crossfoot architecture
 
-Status: design agreed on 30 December 2026. Built so far: `apps/web` with the samples, `packages/gst-checks`, the Patram reader in `model/` and the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
+Status: design agreed on 30 December 2026. Everything here is built except the public website on Amplify; until then the site runs locally. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Principles
 - The model only reads. Every check is deterministic code.
@@ -17,13 +17,10 @@ flowchart TB
   W -->|upload| Q[Image quality check]
   Q --> A[API on Lambda: /extract]
   A --> F{Uploads open and tries left}
-  F -->|no| C[Dialog: when to retry, try a sample]
+  F -->|no| C[Message: when to retry, try a sample]
   C --> S
-  F -->|yes| X{EXTRACTOR setting}
-  X -->|modal| P[Patram 1.5 on Modal, off when idle]
-  X -->|ollama, local only| O[Stand-in vision model]
+  F -->|yes| P[Patram 1.5 on Modal, off when idle]
   P --> N[Normalise dates and numbers]
-  O --> N
   N --> G1[GST checks in Lambda]
   G1 --> R[Review screen]
   S --> G2[GST checks in browser]
@@ -136,10 +133,10 @@ flowchart TB
 
 | Setting | Values | Effect |
 |---|---|---|
-| `EXTRACTOR` | `saved`, `ollama`, `modal`, `zerogpu` | Picks the connector used by `/extract` |
+| `EXTRACTOR` | `saved`, `modal` | Local API only: a saved result, or the real reader. AWS always uses Modal |
 | `UPLOADS_ENABLED` | `true`, `false` | Locks or opens uploads; samples always work |
 
-`ollama` runs a different, smaller vision model for local development. Its accuracy says nothing about Patram. `zerogpu` is an optional later trial.
+A new host needs one file that implements `Extractor` in `apps/api/src/extractor.ts`. ZeroGPU is an optional later trial.
 
 ## Upload limits
 
@@ -152,12 +149,12 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 | Modal budget | $25 a month | Final stop on spending |
 
 - An image rejected in the browser, or a failure on our side, does not use a person's try. Anything that starts the GPU counts towards the site limit.
-- Counters are kept in DynamoDB for 24 hours under a salted hash of the IP. No invoice data is stored there.
+- Counters are kept in DynamoDB for 24 hours under salted hashes of the IP and browser ID. The two counts and the site count change together or not at all, so simultaneous uploads cannot pass a limit. No invoice data is stored there.
 
 ## Privacy
 - Visitors must confirm that an upload is a fictional or test invoice.
 - Crossfoot does not save invoices or corrections, and never logs invoice contents.
-- Modal keeps results of background calls for up to 7 days, according to its docs. The upload notice must state it.
+- Modal keeps results of background calls for up to 7 days, according to its docs. The upload notice says so.
 
 ## Repo layout
 
@@ -165,7 +162,7 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 apps/web/             React site; reads the samples straight from eval/
 packages/gst-checks/  Invoice schema, normalising, GST rules
 eval/                 Existing scripts and invoices, plus the sample generator
-apps/api/             Hono API: Lambda and local entry, extractors/, upload limits
+apps/api/             Hono API: Lambda and local entry, model connector, upload limits
 model/                Patram reader on Modal (Python)
 infra/                AWS SAM template: Lambda and DynamoDB
 docs/                 Architecture, lessons, decisions, model test, handoff
