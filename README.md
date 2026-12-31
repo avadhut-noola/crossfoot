@@ -2,7 +2,7 @@
 
 Reads an Indian GST invoice, checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
-> **Status:** early development. There is no app to run yet. Finished so far: the design, the [GST checks](packages/gst-checks/README.md), 10 fictional test invoices and a [Patram test on Modal](docs/MODEL_TEST.md).
+> **Status:** early development. The site runs locally with 10 sample invoices; uploads are not built yet. Finished so far: the design, the review screen, the [GST checks](packages/gst-checks/README.md), 10 fictional test invoices and a [Patram test on Modal](docs/MODEL_TEST.md).
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
@@ -14,16 +14,24 @@ To *crossfoot* is to check that the rows and columns of figures agree.
 5. Export JSON or Excel.
 
 ## First accuracy check
-Patram 1.5 read 9 of 10 fictional invoices, with 215 of 216 values correct on those 9. It could not read the dark, blurry one. This is one simple typed layout, so it is not a general accuracy figure.
+Patram 1.5 read 9 of 10 fictional invoices, with 215 of 216 values correct on those 9. On the dark, blurry one it invented some values, which the GST checks flagged. This is one simple typed layout, so it is not a general accuracy figure.
 
-## Run the checks
-Python 3.12 or newer and Node 22 or newer.
+## Run it
+Node 22 or newer. This opens the site with the sample invoices.
 
 ```
 npm install
+npm run dev
+```
+
+## Run the checks
+Python 3.12 or newer, Node 22 or newer, and Chrome for the browser tests.
+
+```
 npm run lint
 npm run typecheck
 npm test
+npm run e2e
 python -m pip install -r requirements-dev.txt
 python -m ruff check .
 python -m pytest

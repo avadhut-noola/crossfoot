@@ -191,7 +191,7 @@ export function checkInvoice(invoice: Invoice, options: CheckOptions = {}): Find
     const taxFree = lines.length > 0 && lines.every((line) => line.gst_percent === 0);
     const tax =
       halfRead || (noTaxRead && !taxFree) ? null : (cgst ?? 0) + (sgst ?? 0) + (igst ?? 0);
-    const taxField = igst !== null || cgst === null ? "igst" : "cgst";
+    const taxField = igst || cgst === null ? "igst" : "cgst";
 
     if (tax === null || expectedTax === null) {
       const message = "Could not check the tax amount, because a value is missing.";

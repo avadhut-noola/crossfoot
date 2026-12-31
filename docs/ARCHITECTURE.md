@@ -1,6 +1,6 @@
 # Crossfoot architecture
 
-Status: design agreed on 30 December 2026. Built so far: `packages/gst-checks`, the Patram reader in `model/` and the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
+Status: design agreed on 30 December 2026. Built so far: `apps/web` with the samples, `packages/gst-checks`, the Patram reader in `model/` and the scripts in `eval/`. Reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Principles
 - The model only reads. Every check is deterministic code.
@@ -162,7 +162,7 @@ There are no logins, so a person is only approximated by browser ID and IP addre
 ## Repo layout
 
 ```
-apps/web/             React site, plus public/samples/ (saved results)
+apps/web/             React site; reads the samples straight from eval/
 packages/gst-checks/  Invoice schema, normalising, GST rules
 eval/                 Existing scripts and invoices, plus the sample generator
 apps/api/             Hono API: Lambda and local entry, extractors/, upload limits

@@ -15,12 +15,13 @@ Read `docs/DECISIONS.md` and `docs/ARCHITECTURE.md` before planning. `docs/HANDO
 - Never push, deploy or run a paid GPU job without the owner's OK.
 
 ## Layout
-- Now: `packages/gst-checks` (rules, TypeScript), `model/` (Patram on Modal), `eval/` (Python reference, invoices, baseline test), `docs/`.
-- Planned: `apps/web`, `apps/api`, `infra/`. See `docs/ARCHITECTURE.md`.
+- Now: `apps/web` (React review screen), `packages/gst-checks` (rules, TypeScript), `model/` (Patram on Modal), `eval/` (Python reference, invoices, baseline test), `docs/`.
+- Planned: `apps/api`, `infra/`. See `docs/ARCHITECTURE.md`.
 
 ## Commands
 - Lint: `npm run lint` and `python -m ruff check .`
 - Types and rule tests: `npm run typecheck` and `npm test`
+- Run the site: `npm run dev`. Browser tests (need Chrome): `npm run e2e`
 - Python tests: `python -m pytest` (Python tools: `python -m pip install -r requirements-dev.txt`, in `.venv`)
 - Check the answer key: `cd eval && python gst_checks.py answer_key.json`
 - Score saved Patram output: `cd eval && python score.py` (expected 215 / 216)

@@ -40,7 +40,7 @@ Checked 30 December 2026. Recheck before relying on these.
 `packages/gst-checks` fixes the first two. `eval/reference_flags.json` holds the Python results both versions are tested against.
 
 ## Milestones
-M0, M1 and M2 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
+M0 to M3 are done. M2 was a go: see [MODEL_TEST.md](MODEL_TEST.md).
 
 | # | Milestone | Done when |
 |---|---|---|
