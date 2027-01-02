@@ -2,7 +2,7 @@
 
 Reads an Indian GST invoice with Patram 1.5 (sovereign Indian vision model), checks it with plain code, lets a person correct it, and exports JSON or Excel.
 
-**[Try it live: crossfoot.amplify.app](https://crossfoot.amplify.app)**. The 10 samples need no upload. Uploads are limited to 2 per person and 8 in total a day, and must be fictional or test invoices.
+**[Try it live: crossfoot.avadhutnoola.com](https://crossfoot.avadhutnoola.com)**. The 10 samples need no upload. Uploads are limited to 2 per person and 8 in total a day, and must be fictional or test invoices.
 
 To *crossfoot* is to check that the rows and columns of figures agree.
 
